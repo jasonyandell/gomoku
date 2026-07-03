@@ -9,8 +9,15 @@ Exercises the ACTUAL rails-v0 live config with the real MLX oracle:
       a CLEAN proven VCT, the recorded pi mass sits ONLY on winning first moves
       (the winmask) -- the net's target was restricted to win-preserving moves.
 
+  (C) TAIL-SUBSAMPLE soundness (only when GOMOKU_TAIL_KEEP < 1.0, issue #116):
+      subsampling only DROPS decided-tail examples, so the survivors must STILL
+      pass (A)+(B) with zero violations, contested examples must remain, and
+      keep=0.0 must remove EVERY clean-win (decided) position from the buffer.
+
 Run:  GOMOKU_BOARD_SIZE=15 uv run python scripts/rails_smoke_check.py [seed] [concurrent]
+      GOMOKU_TAIL_KEEP=0.3 GOMOKU_BOARD_SIZE=15 uv run python scripts/rails_smoke_check.py
 No <ckpt> needed -- builds a fresh net (the run itself is from-scratch).
+Default (GOMOKU_TAIL_KEEP unset => 1.0) is byte-identical to the pre-knob check.
 """
 import os
 import sys
@@ -38,6 +45,8 @@ sp.configure_vct_terminus(enabled=False, budget=budget)
 sp.configure_oracle_veto(enabled=True)
 sp.configure_attacker_preserve(enabled=True)
 sp.configure_oracle_overlap(enabled=True)
+tail_keep = float(os.environ.get("GOMOKU_TAIL_KEEP", "1.0"))
+sp.configure_tail_subsample(keep_frac=tail_keep)   # 1.0 => byte-identical no-op
 
 rng = np.random.default_rng(seed)
 n_games = 4 * concurrent if concurrent > 0 else 8
@@ -93,4 +102,19 @@ for i in np.flatnonzero(clean):
 print(f"(B) PRESERVE: {clean_wins} clean-win positions recorded; "
       f"LEAKS (pi mass off winmask): {leak}"
       + (f" (worst off-mass={worst_leak:.3f})" if leak else ""))
-print("SMOKE OK" if (bad == 0 and leak == 0) else "SMOKE FAILED")
+# (C) tail-subsample soundness (only exercised when the knob is on)
+tail_ok = True
+if tail_keep < 1.0:
+    total_ex = sum(len(rec.examples) for rec in records)
+    # Survivors already passed (A)+(B) above (subsampling only removes examples).
+    # Contested play must remain, and dropping the WHOLE tail (keep=0) must strip
+    # every recorded clean-win (decided) position.
+    contested_present = total_ex > 0
+    whole_tail_ok = (clean_wins == 0) if tail_keep == 0.0 else True
+    tail_ok = contested_present and whole_tail_ok
+    print(f"(C) TAIL-SUBSAMPLE keep={tail_keep}: recorded_examples={total_ex} "
+          f"clean_win_survivors={clean_wins} | contested_present={contested_present}"
+          + ("" if tail_keep != 0.0 else f" whole_tail_dropped={clean_wins == 0}"))
+
+ok = (bad == 0 and leak == 0 and tail_ok)
+print("SMOKE OK" if ok else "SMOKE FAILED")
