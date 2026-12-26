@@ -74,10 +74,11 @@ The 2026-06-15 session proved the lab had no trustworthy calibrated strength
 number (§8–§12 of [alphazero-lessons-15x15-gomoku.md](alphazero-lessons-15x15-gomoku.md)):
 
 - The Rapfi binary was the **weightless classical build**, not the rated ~3073 NNUE
-  engine (§8A); "deep-TC" and "fast-TC" were the **same shallow engine twice** —
-  Rapfi self-terminates at ~depth 10 / ~500 nodes regardless of time budget (§8C).
+  engine (§8A). *(This list also said it was the same shallow engine at every time
+  control. That was our probe's fault, not the engine's: §8C, corrected 2026-12-26.)*
 - A single self-built engine gives no absolute calibration and no tier diversity.
-- **Head-to-head** vs a preserved reference is the cleanest relative gate (§8H),
+- **Head-to-head** vs a preserved reference is the cleanest relative gate, *from
+  varied openings* (without them two deterministic nets play two games, §9),
   but gives only ordering — not an absolute number.
 - **Self-play Elo** saturates at ~1700 and is non-transitive across recipes.
 

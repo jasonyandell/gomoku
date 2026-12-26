@@ -5973,3 +5973,44 @@ Cluster = white-share re-collapse + plies→floor + vl<0.08 + white-pl rising = 
 - The sampled count beats single-line investigation standalone.
 - On top of the net, the added information is mostly the deterministic escape search: the net already *is* a learned sense.
 - Synthesis: [walt-on-gomoku](wiki/topics/walt-on-gomoku.md) § Part 2.
+
+## 2026-12-26 — Count the different games: June's and July's head-to-heads were two games each, and Rapfi was never shallow (corrects 2026-06-15, 2026-06-16, 2026-06-30, 2026-07-02)
+
+**In one line.** `gomoku-match` and the July script played deterministic nets from an empty board, so each "40 games" was one game per color, twenty times each. From varied openings June's re-ranking disappears, July's "0 of 120" becomes 41%, and the engine probe that started June's reckoning turns out to have told Rapfi to quit while it was thinking.
+
+**1. The Rapfi probe (2026-06-15, "stops after ~500 nodes, ignores its time").** It piped `… DONE`, `END` in one go. `END` tells the engine to quit. Same binary, settings and boards at `timeout_turn 5000`:
+
+| build | `END` right behind `DONE` | `END` held back until it has answered |
+|---|---|---|
+| with the mix9svq weights | 301–479 positions, 1 ms | 1.3–2.2 million positions |
+| without weights | 1,463–2,021 positions, 1–2 ms | 5.5–7.4 million positions |
+
+Closing the input without `END` does no harm (1.19 million positions in 1,971 of 2,000 ms), so the smoke test in `build_rapfi.sh` is fine. June's real matches were not affected, because the harness waits for the answer. Replayed with June's code (`0cd963f`), 96×8 e499 against the weightless engine: 8–0 at 1000 ms (18 of 99 engine moves used most of their time) and 4–4 at 5000 ms (34 of 127, mean 7.1 million positions). Nearly every quick move came after the engine had found a forced win or loss. What stands from June: the build ran **without its weights**, and `ladder_eval` defaulted to CPU.
+
+**2. June's 15×15 head-to-heads (2026-06-15).** All 23 results between 07:21 and 15:21 UTC are exactly 0%, 50% or 100%. `--random-opening-moves` was added at 15:23 UTC (`5a2ec8b`); the four `G15-96x8-redo` checks after it did not use it. Replayed from the empty board: 2 different games in every 40, with June's scores in five of the seven matches (the saved `deepgen` net now wins 40–0 where June had 0–40, and 0–20 at 200 sims where June had 10–10; two games, so one different move is enough). From varied openings, both colors per opening (150 openings of four random stones, 50 of six moves drawn from the nets' own preferences; fewer where noted):
+
+| match (raw weights) | sims | games | openings won from both sides |
+|---|---|---|---|
+| 96×8 e499 – its seed | 100 | 228–171–1 | 34 – 6 of 200 |
+| 96×8 e499 – its seed, EMA weights | 100 | 60–40 | 14 – 4 of 50 |
+| 128×10 e502 – 64×4 e909 | 100 | 222–178 | 36 – 14 of 200 |
+| 128×10 e502 – 64×4 e909 | 200 | 45–35 | 7 – 2 of 40 |
+| 128×10 e502 – 96×8 e499 | 100 | 207–193 | 26 – 19 of 200 |
+| 128×10 e502 – 96×8 e499 | 200 | 42–38 | 3 – 1 of 40 |
+| deepgen e621 – 96×8 e499 | 100 | 104–96 | 11 – 7 of 100 |
+
+**Withdrawn:** "the 96×8 champion regressed below its own seed", "128×10 ≫ 96×8", "capacity × search is multiplicative", "deeper self-play ruined the net", "the broken yardstick inverted our rankings".
+
+**3. The answer was in this notebook the next morning.** On 128 positions the 96×8 seed computes the same function as 64×4 e909 (largest logit gap 2e-4, same first choice every time), and the 128×10 seed the same as 96×8 e499 (1.2e-4). So the 2026-06-16 gate check, which varies openings, had already played June's two headline matches: e502 against the 128×10 seed 57%, against the 96×8 seed 52%. The entry says "real, not a measurement artifact". It was right, and nobody held it against the 40–0s of the day before.
+
+**4. July, 9×9 (2026-06-30, #100).** `scripts/vctsci_finisher_eval.py` called `play_match_pickers` without openings, two weeks after the option existed. EMA weights, 100 sims, 200 openings of four random stones, 400 games: terminus–control 147–221–32 (41%); terminus+finisher–control 170–207–23 (45%); both with finisher 150–235–15 (39%); terminus–champion 38–334–28 (13%); champion–control 270–27–103 (80%). Finisher moves in 40 games: 48 against the control, 8 against the champion (July: 0 and 0). The order champion ≫ control > terminus stands; "0 of 120", "never reaches a VCT" and "refuted as a way to train a strong player" do not. **Not yet played:** terminus against control at equal wall-clock.
+
+**5. July, 13×13 (2026-07-02, #113).** Published nets, scratch e1530 and warm-start e1500. The empty board gives July's 20–20 again, two different games. From varied openings with the finisher on both sides the **warm-start net wins 438–327–35 over 400 openings (57%)**, so prediction P3, scored "refuted", was right. Bare they are level (175–185–240 over 300 games). **The graduation failure stands:** scratch+finisher takes 8 of 80 from Rapfi@50ms, all as Black, White 0 of 40; bare it loses to the heuristic 30–133–37. The matches against the old 128×10 net can't be replayed (it is gone from disk).
+
+**6. July, "0-0-40 against the old champion" (#107).** The same trap: one draw per color, twenty times. The `107b` weights are gone from disk, so it can't be replayed.
+
+**An earlier warning.** On 2026-05-28 the research board noticed that a second seed gave the same eval "bit-for-bit" and took it as proof the result was reproducible.
+
+**What changed in the code.** `MatchResult.different_games` counts games that differ in opening, colors or any move. `gomoku-match`, `gomoku-arena` (text and `--json`), `eval_worker` and `eval_vs_rapfi.py` show it, and match and arena print a warning when most games were repeats. `vctsci_finisher_eval.py` varies its openings (`--random-opening-moves`, default 4). `tests/test_different_games.py`.
+
+**To repeat one:** `GOMOKU_BOARD_SIZE=15 uv run gomoku-arena "model:checkpoint=sweep_runs/g15_champion_96x8_e499.pt,sims=100" vs "model:checkpoint=sweep_runs/g15_96x8_seed.pt,sims=100" --n-games 200 --random-opening-moves 4 --json`. The replay scripts and raw results are in the logbook repo under `evidence/gomoku_two_games/`.

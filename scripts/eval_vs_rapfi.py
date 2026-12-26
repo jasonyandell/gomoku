@@ -258,13 +258,14 @@ def run_rapfi_eval(
             draws=res.draws,
             win_rate=res.win_rate,
             wall_secs=dt,
-            extra_fields=extra_fields,
+            extra_fields={**(extra_fields or {}), "different_games": res.different_games},
         )
         records.append(rec)
         if print_progress:
             print(
                 f"rapfi{timeout_ms}: {res.wins}W-{res.losses}L-{res.draws}D / "
-                f"{res.n_games} games  win_rate={res.win_rate:.2%}  ({dt:.1f}s)"
+                f"{res.n_games} games, {res.different_games} different  "
+                f"win_rate={res.win_rate:.2%}  ({dt:.1f}s)"
             )
         if out:
             append_jsonl(out, rec)

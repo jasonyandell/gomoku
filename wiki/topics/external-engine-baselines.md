@@ -11,16 +11,20 @@ broader Gomoku engine ecosystem.
 
 Source trail: [../sources/gomocup-external-engines-2026-05-22.md](../sources/gomocup-external-engines-2026-05-22.md).
 
-## Status: Rapfi-NNUE NATIVE ANCHOR ONLINE — #28 under-search RESOLVED (2026-06-18)
+## Status: Rapfi-NNUE NATIVE ANCHOR ONLINE (2026-06-18)
 
 The native (non-wine) Rapfi-NNUE engine is now a **default reliable anchor** in
 the panel — wine stays off (#35). This closes the #28 "broken yardstick" wound
 and delivers #40.
 
-- **The #28 under-search was the WEIGHTLESS build, not Rapfi.** #28 found Rapfi
-  "stops at ~depth 10 / ~500 nodes, ignores its time budget" → the fast/deep TC
-  tiers measured the *same shallow engine*. Root cause: that was the internal
-  classical config (no `--config`). **With the mix9svq NNUE config it searches to
+- **There was no under-search; #28's probe hung up on the engine** *(corrected
+  2026-12-26)*. #28 found that Rapfi "stops at ~depth 10 / ~500 nodes, ignores its
+  time budget". Its probe sent `END` right behind `DONE`, which tells the engine to
+  quit while it is thinking. Hold `END` back until it has answered and both builds
+  use their time: 1.3–2.2 million positions in 5 s with the weights, 5.5–7.4 million
+  without. (Just closing the input is harmless; only `END` cuts it off.) So the
+  weightless classical build was a *weaker* opponent, not a shallow one, and
+  the June time tiers were real tiers. **With the mix9svq NNUE config it searches to
   its full budget** — verified live: a 5s move reached **Depth 32, 2.0M nodes,
   4105ms of a 4970ms budget**, found a forced mate (+M25), **single-threaded**
   (`default_thread_num = 1`, Gomocup-legal), ~487K nps. Time-control tiers are

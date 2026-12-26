@@ -123,11 +123,12 @@ def build_player(spec: PlayerSpec) -> Player:
 
 
 def _format_result(label_a: str, label_b: str, r: MatchResult) -> str:
-    return (
+    line = (
         f"{label_a} vs {label_b}: "
-        f"{r.wins}W-{r.losses}L-{r.draws}D over {r.n_games} games "
-        f"(win rate {r.win_rate:.2%})"
+        f"{r.wins}W-{r.losses}L-{r.draws}D over {r.n_games} games, "
+        f"{r.different_games} different (win rate {r.win_rate:.2%})"
     )
+    return f"{line}\n{r.repeat_warning}" if r.repeat_warning else line
 
 
 def _run_single(

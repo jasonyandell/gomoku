@@ -67,7 +67,7 @@ def _champ_path():
     return hf_hub_download(CHAMP_REPO, "model.pt", revision=CHAMP_REV)
 
 
-def run_one(mid, out_path, sims, n_games, budget):
+def run_one(mid, out_path, sims, n_games, budget, random_opening_moves):
     import numpy as np
     import torch
     from gomoku.model import load_checkpoint
@@ -114,9 +114,13 @@ def run_one(mid, out_path, sims, n_games, budget):
     else:
         b = picker(*m["bb"])
 
-    r = play_match_pickers(a, b, n_games=n_games, seed=0)
+    # Without varied openings two nets play two games, however many we ask for
+    # (July's "0 wins in 120 games" was two games: TRAINING_WIKI 2026-12-26).
+    r = play_match_pickers(a, b, n_games=n_games, seed=0,
+                           random_opening_moves=random_opening_moves)
     rec = {"id": mid, "label": m["label"], "kind": m["kind"],
            "winrate": r.win_rate, "wins": r.wins, "losses": r.losses, "draws": r.draws,
+           "different_games": r.different_games,
            "black": [r.black_w, r.black_l, r.black_d],
            "white": [r.white_w, r.white_l, r.white_d],
            "finfires": fires["n"], "fincalls": fires["calls"],
@@ -187,6 +191,7 @@ def main():
     ap.add_argument("--sims", type=int, default=100)
     ap.add_argument("--n-games", type=int, default=40)
     ap.add_argument("--budget", type=int, default=50)
+    ap.add_argument("--random-opening-moves", type=int, default=4)
     args = ap.parse_args()
 
     if args.list:
@@ -195,7 +200,8 @@ def main():
     elif args.collate:
         collate(args.collate)
     elif args.run is not None:
-        run_one(args.run, args.out, args.sims, args.n_games, args.budget)
+        run_one(args.run, args.out, args.sims, args.n_games, args.budget,
+                args.random_opening_moves)
     else:
         ap.error("one of --list / --run / --collate required")
 

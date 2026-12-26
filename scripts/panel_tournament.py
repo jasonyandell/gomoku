@@ -127,8 +127,8 @@ _WINE_ENGINES = [
 _NATIVE_ENGINES: list[tuple[str, str]] = [
     # Native arm64 Rapfi-NNUE (issues #40/#28/#35) — the real strength anchor.
     # The `run-rapfi` wrapper passes `--config engines/rapfi/config.toml`, which
-    # loads the mix9svq NNUE weights and makes Rapfi actually search to its time
-    # budget (the weightless default was the #28 "depth-10 / illusory-TC" bug).
+    # loads the mix9svq NNUE weights (the default build plays without them and is
+    # weaker, #28).
     # Single-threaded (Gomocup-legal). No wine opt-in needed.
     ("rapfi", f"{_GOMOCUP_BIN}/run-rapfi"),
 ]

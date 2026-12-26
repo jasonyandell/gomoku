@@ -320,6 +320,7 @@ def main() -> None:
             log[f"eval/{key_}_wins"] = res.wins
             log[f"eval/{key_}_losses"] = res.losses
             log[f"eval/{key_}_draws"] = res.draws
+            log[f"eval/{key_}_different_games"] = res.different_games
             # Per-color split (model's perspective): black_* = games the model
             # played black, white_* = games it played white. Aggregate fields
             # above are unchanged; these are additive so loss-tail analysis can
@@ -336,7 +337,8 @@ def main() -> None:
             anchor_str = f" anchor={anchor_elo:.0f}" if anchor_elo is not None else ""
             print(
                 f"[eval] e={epoch_tag} {spec.label():<20} "
-                f"{res.wins}W-{res.losses}L-{res.draws}D ({res.win_rate:.0%}) "
+                f"{res.wins}W-{res.losses}L-{res.draws}D ({res.win_rate:.0%}, "
+                f"{res.different_games} different games) "
                 f"in {dt:.1f}s{anchor_str}",
                 flush=True,
             )

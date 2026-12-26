@@ -43,6 +43,21 @@ class MatchResult:
     white_w: int = 0
     white_l: int = 0
     white_d: int = 0
+    # How many of the games were different (start, colors and every move). A net
+    # always plays its most-visited move, so two nets from an empty board play
+    # one game per color however large n_games is: 40-0 can be 2-0.
+    different_games: int = 0
+
+    @property
+    def repeat_warning(self) -> str | None:
+        """A line to print when most of the games were repeats, else None."""
+        if not self.different_games or 2 * self.different_games > self.n_games:
+            return None
+        return (
+            f"WARNING: only {self.different_games} of these {self.n_games} games were "
+            "different, so the score is a few games repeated. Vary the openings: "
+            "--random-opening-moves 4"
+        )
 
     @property
     def win_rate(self) -> float:
@@ -408,7 +423,7 @@ def mcts_picker(
 
 
 def _match_result_from_outcomes(
-    outcomes: list[tuple[bool, str]], n_games: int
+    outcomes: list[tuple[bool, str]], n_games: int, different_games: int = 0
 ) -> MatchResult:
     """Aggregate per-game (a_is_black, outcome) pairs into a MatchResult.
 
@@ -452,6 +467,7 @@ def _match_result_from_outcomes(
         white_w=white_w,
         white_l=white_l,
         white_d=white_d,
+        different_games=different_games,
     )
 
 
@@ -491,6 +507,7 @@ def play_match_pickers(
 
     rng = np.random.default_rng(seed)
     outcomes: list[tuple[bool, str]] = []
+    played: set[tuple] = set()
     # Pre-generate one opening state per game-pair so both games in a pair
     # share the same starting position before the pickers take over.
     opening_states: list[GameState] = []
@@ -529,9 +546,12 @@ def play_match_pickers(
             ply = 0
 
         winner_side: int | None = None
+        start = (a_is_black, state.board.tobytes())
+        moves: list[int] = []
         while True:
             picker = picker_a if a_to_move else picker_b
             action = picker(state, rng)
+            moves.append(int(action))
             side_just_moved = ply % 2
             state = state.apply(action)
             done, v = state.is_terminal()
@@ -541,6 +561,7 @@ def play_match_pickers(
                 break
             a_to_move = not a_to_move
             ply += 1
+        played.add((start, tuple(moves)))
 
         if winner_side is None:
             outcomes.append((a_is_black, "draw"))
@@ -548,7 +569,7 @@ def play_match_pickers(
             a_side = 0 if a_is_black else 1
             outcomes.append((a_is_black, "win" if winner_side == a_side else "loss"))
 
-    return _match_result_from_outcomes(outcomes, n_games)
+    return _match_result_from_outcomes(outcomes, n_games, different_games=len(played))
 
 
 # ---------------- Multi-process parallel match ----------------
@@ -617,9 +638,9 @@ def _pool_init(checkpoint_path: str | None, sims: int, c_puct: float,
     _WORKER_OPP_PICKER = build_player(parse_spec(opp_spec_str))
 
 
-def _pool_play_one(args: tuple[int, int]) -> str:
+def _pool_play_one(args: tuple[int, int]) -> tuple[str, tuple[int, ...]]:
     """Play one game in a worker. Returns 'win'/'loss'/'draw' from the model's
-    perspective. The model is `_WORKER_MODEL_PICKER`, opponent is
+    perspective, and the moves. The model is `_WORKER_MODEL_PICKER`, opponent is
     `_WORKER_OPP_PICKER` (both set by `_pool_init`)."""
     g_idx, game_seed = args
     assert _WORKER_MODEL_PICKER is not None and _WORKER_OPP_PICKER is not None
@@ -629,9 +650,11 @@ def _pool_play_one(args: tuple[int, int]) -> str:
     state = GameState.initial()
     winner_side: int | None = None
     ply = 0
+    moves: list[int] = []
     while True:
         picker = _WORKER_MODEL_PICKER if a_to_move else _WORKER_OPP_PICKER
         action = picker(state, rng)
+        moves.append(int(action))
         side_just_moved = ply % 2
         state = state.apply(action)
         done, v = state.is_terminal()
@@ -642,9 +665,9 @@ def _pool_play_one(args: tuple[int, int]) -> str:
         a_to_move = not a_to_move
         ply += 1
     if winner_side is None:
-        return "draw"
+        return "draw", tuple(moves)
     a_side = 0 if a_is_black else 1
-    return "win" if winner_side == a_side else "loss"
+    return ("win" if winner_side == a_side else "loss"), tuple(moves)
 
 
 def play_match_parallel(
@@ -695,15 +718,19 @@ def play_match_parallel(
     # each worker, which is what we want for clean state.
     ctx = mp.get_context("spawn")
     with ctx.Pool(n_workers, initializer=_pool_init, initargs=init_args) as pool:
-        outcomes = pool.map(_pool_play_one, game_args)
+        games = pool.map(_pool_play_one, game_args)
     # Re-derive each game's model color from its index (same rule the worker
     # used: a_is_black = g_idx % 2 == 0). pool.map preserves input order, so
-    # outcomes[i] corresponds to game_args[i].
+    # games[i] corresponds to game_args[i].
     color_outcomes = [
         ((g_idx % 2 == 0), outcome)
-        for (g_idx, _seed), outcome in zip(game_args, outcomes)
+        for (g_idx, _seed), (outcome, _moves) in zip(game_args, games)
     ]
-    return _match_result_from_outcomes(color_outcomes, n_games)
+    played = {
+        ((g_idx % 2 == 0), moves)
+        for (g_idx, _seed), (_outcome, moves) in zip(game_args, games)
+    }
+    return _match_result_from_outcomes(color_outcomes, n_games, different_games=len(played))
 
 
 def play_vs_random(

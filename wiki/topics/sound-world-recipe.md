@@ -35,8 +35,8 @@ attractor returns (K=24 ablation) — causal, not correlational.
 1. **`uv run python scripts/gen_poison_check.py <ckpt>` after ANY gen-semantics change**: generates
    at live config and asserts NO recorded example carries policy mass on a proven-blunder cell
    (strict since the fix). Run A's poison was invisible to pl/vl/plies for 700 epochs.
-2. **Gate on H2H + per-color columns, never internal metrics** (third confirmation of the #100
-   lesson). The arena's `--json` gives the color split; the collapse signature is one-sided.
+2. **Gate on H2H from varied openings (`--random-opening-moves 4`) + per-color columns, never
+   internal metrics.** The arena's `--json` gives the color split; the collapse signature is one-sided.
 3. Never record a degenerate policy target "for the value signal" — drop the example; discounting
    carries z.
 
@@ -122,13 +122,18 @@ now STARVES 13×13 defense. `pl`<1.6 gates are moot: offense saturates, no gradi
 | 5 | warm-start+fin vs **OLD 128×10** bare | 0-40-0 | 0/20 | 0/20 |
 | 6 | OLD 128×10 bare vs **rapfi@50ms** [anchor] | 3-37 (7.5%) | 3/20 | 0/20 |
 OLD = `G-ladder-13-board13` e424 (128×10, swap2/full-game recipe, NO cap50 terminus, self-play plies
-50–64). The H2H (row 3) is EXACTLY 50/50 and purely color-determined — whoever is black forces the
-VCT; the two nets are behaviorally identical attack specialists, no skill delta (refuted the
-warm-start-wins prediction). **The "we-never-focused-on-it" OLD full-game net BEATS both sound-world
-nets 40-0 AND scores 7.5% vs rapfi where ours score 0%** — because it trained on FULL games and
-learned to DEFEND. Net+finisher is not a product at 13×13; it's a black-only party trick: the
-finisher only fires on a forced VCT, and anything that defends (rapfi, or our own OLD net) never
-hands one over.
+50–64). Net+finisher is not a product at 13×13.
+
+> **Corrected 2026-12-26.** Rows 3 to 5 pair two deterministic nets from an empty board, so each is
+> two different games, twenty times over (Rapfi's clock makes the other rows vary). Replayed from
+> varied openings with the published nets (from-scratch e1530, warm-start e1500):
+> - **The negative stands.** From-scratch+finisher takes 8 of 80 games from Rapfi@50ms, all as
+>   Black; White gets 0 of 40. Bare, it loses to the heuristic 30-133-37.
+> - **Row 3 was wrong, and Jason's bet was right.** With the finisher on both sides the warm-start
+>   net wins 438-327 with 35 draws over 400 openings (57%). Without it they are level (175-185-240
+>   over 300). The July text said "exactly 50/50, no skill delta" and scored his prediction refuted.
+> - **Rows 4 and 5 can't be replayed;** the OLD net is no longer on disk. That it is the stronger
+>   net rests on those two-game matches and on 3 wins in 40 against Rapfi: likely, not shown.
 
 **Perf isolation (bench_gen_refill, net size HELD at 64×4, so gen-path is isolated from net size).**
 The overnight "14× faster epoch" was **~entirely NET SIZE** (128×10 train ~44s → 64×4 train ~2.7s;
@@ -138,7 +143,8 @@ for faster sound-world gen is the solver kernel (#114 domain), NOT the gen loop.
 8-proc fleet vs 1 wide proc, a different comparison.)
 
 **Verdict:** the 9×9 sound-world recipe does NOT transfer white defense to 13×13 under a fixed cap50
-terminus. For a STRONG 13×13 net the full-game (defense-learning) lineage beats the terminus recipe.
+terminus. For a STRONG 13×13 net the full-game (defense-learning) lineage looks better than the
+terminus recipe (thin evidence, see the note above).
 The recipe needs a real modification to teach defense before it earns more GPU. Runs PRESERVED as
 evidence: `~/data/sound-world-13` (warm, `8rp0gjpm`), `~/data/sound-world-13-scratch` (scratch,
 `uublz536`).

@@ -36,10 +36,10 @@ findings are hoisted below. Epic: GitHub #21.
    dispatch-bound territory and pays real FLOP cost — the optimal wave size
    must be re-swept per board size; the 9×9 answer doesn't carry over.
 2. **The 9×9 strength era is formally CLOSED.** The v8 champion + `--fpu-reduction-c
-   0.45` went **43W-3L-74D over 120 games vs Rapfi** (Gomocup freestyle 2625) across
+   0.45` went **43W-3L-74D over 120 games vs Rapfi** (the build without its neural weights) across
    100/500/1000 ms tiers — 3 losses total, never blown out. 9×9 freestyle is
-   intrinsically drawish/near-solved; no headroom left to chase there. (Caveat: 2625
-   is a 15×15/20×20 rating — a yardstick, not a 9×9 Elo label.)
+   intrinsically drawish/near-solved; no headroom left to chase there. (Rapfi's
+   2625 rating belongs to the build with weights, on 15×15 and 20×20.)
 3. **Cold-start fast-attack collapse is a SURVIVABLE transient for the v8+WDL
    recipe** — not a terminal trap. Warm-start SKIPS the wasted collapse-and-recover
    V, but is **not strictly required** with a WDL value head (full evidence in the

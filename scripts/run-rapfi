@@ -9,10 +9,10 @@
 #   external:cmd=run-rapfi,timeout_ms=T,size=15
 #
 # CRITICAL: pass `--config <engines/rapfi/config.toml>`. Without it Rapfi runs
-# its WEIGHTLESS classical build, which resolves positions at ~depth 10 / ~500
-# nodes and ignores its time budget — the #28 "illusory TC tiers" bug. WITH the
-# config it loads the mix9svq NNUE weights and actually searches to its time
-# budget (depth ~32 / ~2M nodes / full timeout_turn), single-threaded
+# its WEIGHTLESS classical build, a weaker player than the one Gomocup rates
+# (it does use its time; #28 said otherwise because our probe sent END while the
+# engine was thinking). WITH the config it loads the mix9svq NNUE weights
+# (depth ~32 / ~2M nodes in a 5 s turn), single-threaded
 # (default_thread_num = 1, Gomocup-legal). Rapfi resolves the weight files
 # relative to the CONFIG FILE's directory, so an absolute --config path is
 # self-contained — no cwd assumptions.

@@ -21,8 +21,8 @@ index: [training-timeline.md](training-timeline.md))*
   reliably break the collapse was the ported **AZ recipe** (`sppjo3z5`, model_elo
   1718); the WL series then set the 9×9 ATH (elo 1841).
 - **Now** *(2026-07-02)*: the **"sound world"** recipe (GPU VCT-oracle veto +
-  terminus self-play + line planes). **9×9 chapter CLOSED** (0-0-40 H2H vs the old
-  champ; finisher-hybrid 95% vs heuristic); **13×13 graduation is a structural
+  terminus self-play + line planes). **9×9 chapter CLOSED** (finisher-hybrid 95% vs
+  heuristic; drew the old champ with both colors); **13×13 graduation is a structural
   negative** (#113 — white 0/20, both nets attack-only). *(perf: the VCT oracle
   veto is ~91% of 13×13 self-play gen wall ⇒ the solver is the lever; the 2026-07
   perf blitz landed the solver levers — cap25 gen budget (#114) + `lanes=K` kernel
@@ -40,8 +40,9 @@ index: [training-timeline.md](training-timeline.md))*
 - **Learned (headlines)** — the durable, era-independent lessons:
   - **Fast-attack collapse** is the recurring failure mode (policy sharpens on
     attack, self-play never punishes missing defense). Watch `selfplay/plies_mean`.
-  - **Gate strength on H2H vs a *frozen champion*** — never sibling H2H
-    (non-transitive) or a shaky external ruler. Fixed baselines saturate.
+  - **Gate strength on H2H vs a *frozen champion*, from varied openings** — never
+    sibling H2H (non-transitive) or a shaky external ruler. From an empty board two
+    nets play two games, however many you ask for (June and July both fell for it). Fixed baselines saturate.
   - **The binding wound is white-side (defender) weakness** — a first-player-win
     theorem, not just a net flaw.
   - **A VCT is a forced win the GPU oracle both *detects and terminally values***

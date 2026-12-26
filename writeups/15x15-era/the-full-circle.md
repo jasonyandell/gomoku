@@ -19,7 +19,7 @@ single win against any Gomocup engine.*
 
 Thirty years later, the same person, the same game. This time the "cluster" is one
 laptop on a desk, the partner is an AI, and the net goes **43W–3L–74D against
-Rapfi** — a Gomocup-2625 engine — over 120 games, losing three.
+Rapfi** — a Gomocup winner, here without its neural weights — over 120 games, losing three.
 
 That's the frame for everything below. It is, almost literally, the same
 experiment run twice across a 30-year gap, and the three things Jason wanted this

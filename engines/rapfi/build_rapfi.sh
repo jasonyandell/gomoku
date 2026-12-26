@@ -43,10 +43,10 @@ cp "build/$PRESET/pbrain-rapfi" "$REPO_ROOT/engines/rapfi/pbrain-rapfi"
 
 echo "Built engines/rapfi/pbrain-rapfi from rapfi@$COMMIT"
 
-# --- NNUE weights (issues #40/#28): the WEIGHTLESS classical build under-searches
-# (stops ~depth 10 / ~500 nodes, ignores its time budget — the "illusory TC
-# tiers" bug). The mix9svq NNUE evaluator fixes that: it searches to its full
-# time budget (depth ~32 / ~2M nodes). Weights + the classical fallback model
+# --- NNUE weights (issues #40/#28): the WEIGHTLESS classical build is a weaker
+# player than the one Gomocup rates. (#28 also said it stops after ~500 nodes. It
+# doesn't: our probe sent END right behind DONE, which tells the engine to quit
+# while it is thinking.) Weights + the classical fallback model
 # live in Rapfi's `Networks` submodule; copy them next to the binary so the
 # committed engines/rapfi/config.toml (which references them by bare filename,
 # resolved relative to the config dir) loads them. Weights are gitignored
@@ -61,7 +61,7 @@ if [ -d "$NET_SRC/mix9svq" ]; then
   cp "$NET_SRC/classical/model210901.bin" "$REPO_ROOT/engines/rapfi/"
   echo "Copied mix9svq NNUE weights + classical fallback into engines/rapfi/"
 else
-  echo "WARN: Networks submodule missing — engine will run WEIGHTLESS (under-searches; see #28)." >&2
+  echo "WARN: Networks submodule missing — engine will run WEIGHTLESS (weaker; see #28)." >&2
 fi
 
 # Smoke: the NNUE config must load and actually search to its budget.

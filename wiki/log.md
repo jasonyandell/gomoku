@@ -435,3 +435,12 @@ New topic [topics/walt-on-gomoku.md](topics/walt-on-gomoku.md) and an Experiment
 - **On top of the net, the gain is mostly the deterministic escape search,** and the actuator effect is small (−1 point loss, n.s.).
 - **Side finding:** the cap50 oracle lags Rapfi by ≥15 plies on 9×9.
 - **Evidence:** TRAINING_WIKI 2026-10-07 (part 2).
+
+## [2026-12-26] Count the different games: June's and July's head-to-heads corrected
+
+A corrections pass over the logbook found that every net-vs-net match of 2026-06-15, and July's #100 and #113 head-to-heads, held two different games however many were asked for. Evidence: TRAINING_WIKI 2026-12-26.
+- **Canonical homes:** [alphazero-lessons §2, §8–§12](topics/alphazero-lessons-15x15-gomoku.md) for June and Rapfi, [vct-terminus-selfplay-result](topics/vct-terminus-selfplay-result.md) for #100, the note under the table in [sound-world-recipe](topics/sound-world-recipe.md) for #113.
+- **Withdrawn:** the re-crowning of `128×10` over `96×8`, "trained below its own seed", multiplicative capacity × search, "Rapfi ignores its time budget", "0 of 120", and "no skill delta" at 13×13.
+- **Stands:** Rapfi ran without its weights in June; the 13×13 failure; champion ≫ control > terminus.
+- **Blast radius fixed:** hubs, index, story, timeline, lineage, eval pages, two write-ups, the June night notes (banner only) and comments in `run_sweep.py`, `run-rapfi`, `panel_tournament.py`, `build_rapfi.sh`.
+- **Mechanism, not vigilance:** the match tools count different games and warn.
