@@ -1,5 +1,5 @@
 # What We Learned About AlphaZero on 15×15 Gomoku
-> **Status: LIVE synthesis** *(2026-07-04)* — settled verdicts first; the 15×15 campaign it distills is historical.
+> **Status: LIVE synthesis** *(2026-12-26)* — settled verdicts first; the 15×15 campaign it distills is historical. Verdicts 1, 2 and 4 were replaced on 2026-12-26.
 
 **Date:** 2026-06-13. **Why this page exists:** the goal of this project was
 never a Gomocup ranking — it was *learning AlphaZero deeply* on a game Jason
@@ -16,32 +16,31 @@ behind that sentence.
 
 ## Settled verdicts (read this first)
 
-The 15×15 campaign's headline story is a **self-correction**: a broken measurement inverted
-our rankings, we caught it with direct head-to-head, and the corrected conclusions below are
-what stand. The blow-by-blow that produced them (the full §2/§2a/§8/§9/§10/§11 chronicle —
-every table, retraction, and mechanistic guess) was preserved verbatim but has since been
-removed *(2026-07-04; recover: `git show ca76350:wiki/_archive/topics/alphazero-lessons-yardstick-saga.md`)*.
-The compressed forward-reading version is §2 and "the yardstick reckoning" below.
+> **Corrected 2026-12-26.** From 2026-06-15 until today this page said a broken engine had
+> inverted our rankings and direct matches had put them right: `128×10` beat `96×8` 40-0, the
+> `96×8` champion lost 0-40 to its own seed, and capacity × search was multiplicative. Every one
+> of those matches ran from an empty board with two deterministic nets, so each "40 games" was
+> **two games, each repeated 20 times**. Played from varied openings the nets are close, and the
+> champion beats its seed. The engine was never shallow either: our probe told it to quit while
+> it was thinking. Evidence: [TRAINING_WIKI](../../TRAINING_WIKI.md) 2026-12-26.
+> *(The old text: `git show 08e004d:wiki/topics/alphazero-lessons-15x15-gomoku.md`.)*
 
-1. **`128×10+bigbuf` is the strongest preserved 15×15 net** — it beats the once-crowned
-   `96×8 e499` **40-0** head-to-head. The `96×8` "champion" crown was a **yardstick artifact**;
-   head-to-head it is the *weakest* well-trained net (beaten 40-0 by both a bigger *and* a
-   smaller net). Do not use the old Rapfi tiers to pick a champion.
-2. **Capacity × search is MULTIPLICATIVE** (§11). Bigger net + more search compound: the
-   three nets (0.44M→3.3M) play to a dead tie at 100 sims but the 128×10 wins **40-0 at 200
-   sims**. The §2a "capacity reversed at depth" finding is **retracted** — there was never a
-   depth axis to reverse on (§8C: both "TC tiers" were the same shallow engine measured twice).
-3. **The loss lies; gate on structure and head-to-head** (§3). value-loss can set fresh lows
-   while deep-search strength sits motionless (deepgen §8F; the silent self-play regression
-   §10). Judge training by `plies`/`vl`/external strength — and gate every "did this help?"
-   on a **color-alternated match vs the preserved champion**, never the external ladder alone.
-4. **Audit the yardstick before it audits your conclusions** (§8). Our Rapfi was the
-   *weightless classical* build (not the rated NNUE engine), defaulted to CPU (understating
-   our strength), and — the big one — **never used its search time** (self-terminates ~depth
-   10 / ~500 nodes regardless of the time budget), so the "1000ms" and "5000ms" tiers were
-   *one shallow engine measured twice*. A broken yardstick doesn't add noise — it can **invert
-   your ranking** so you crown the worst and discard the best, with every internal signal
-   applauding.
+1. **The three trained 15×15 nets are close.** `128×10 e502` and `96×8 e499` are level, and both
+   are ahead of `64×4 e909`. The table is in §2. The `96×8` champion did not train backwards:
+   it beats its seed 34 openings to 6.
+2. **Nothing shows that capacity × search is multiplicative.** `128×10` wins 55.5% of its games
+   against `64×4` at 100 sims and 56% at 200. Forty openings at 200 sims can't rule out a small
+   extra gain; the "tie at 100 sims, 40-0 at 200" was two games at each budget.
+3. **The loss lies; gate on structure and head-to-head** (§3). Value-loss can set fresh lows
+   while strength stands still: `deepgen` did, and it is level with the champion it started from.
+   Gate every "did this help?" on a **color-alternated match against the preserved champion, from
+   varied openings** (`--random-opening-moves 4`), and read the `different games` count that
+   `gomoku.match` and `gomoku-arena` print beside the score.
+4. **Audit the new yardstick as hard as the one it replaces** (§8). Our Rapfi had two real
+   faults: it ran without its neural weights, and our evals defaulted to CPU. The third fault,
+   "it never uses its search time", was ours. And the head-to-head that replaced it was the
+   weaker ruler of the two, while its one check (champion against itself = 50%) could not have
+   failed.
 5. **White-side (second-player) defense weakness = the first-player-win THEOREM, not a net
    flaw.** It is search-invariant (immune to FPU and 4× search) → a genuine training gap that
    only relabeling/rebalancing can touch. **§15 is the canonical statement of this theorem**
@@ -54,9 +53,9 @@ The compressed forward-reading version is §2 and "the yardstick reckoning" belo
    recency is reconstructed. Same theme as §10/§8F: internal-healthy ≠ actually-strong.
 
 **Where we stand vs engines (§12):** upper-mid-pack of a real Gomocup bracket — beat Yixin2018,
-draw Pela23/Zetor17, below the 2026 frontier (Embryo26); ~62% vs a strong NNUE Rapfi, robust
-across its depth settings (but ~half the margin is the black first-mover edge — white defense
-is the concrete weakness). **Founding design decisions** (board, PUCT-not-determinized-MCTS,
+draw Pela23/Zetor17, below the 2026 frontier (Embryo26); 25 of 40 games vs an NNUE Rapfi
+(but ~half the margin is the black first-mover edge — white defense is the concrete weakness).
+Six to forty games each, so these are placements, not ratings. **Founding design decisions** (board, PUCT-not-determinized-MCTS,
 ResNet-not-transformer, stack) are in §17.
 
 ## 1. Representation transfer is real, and dramatic
@@ -84,31 +83,33 @@ we never trained 15×15 strength from nothing.
 at 15×15, not a bug; warm-start is the remedy (see
 [loss-floor-bouncing.md](loss-floor-bouncing.md) for the dynamics).
 
-## 2. Net capacity and search — the capacity ladder (settled; full saga archived)
+## 2. Net capacity and search — the capacity ladder (corrected 2026-12-26)
 
-> **This section is compressed.** The original §2/§2a carried a live-updating capacity ladder
-> with a chain of retractions (a "reversal at depth" that turned out to be the broken yardstick,
-> §8C) *(removed; see note above)*.
-> The settled conclusion, confirmed yardstick-free in §11, is below.
+We climbed a capacity ladder (64×4 → 96×8 → 128×10) via **function-preserving net2net** growth:
+each bigger net starts at the smaller one's *exact* function (re-measured on 128 positions:
+largest logit gap 2e-4, same first choice every time), so it inherits strength and trains into
+the extra capacity with no cold restart. So the "untrained" `96×8` seed is the `64×4 e909` net in
+a bigger body, and the `128×10` seed is the `96×8 e499` champion in a bigger body.
 
-We climbed a capacity ladder (64×4 → 96×8 → 128×10) via **function-preserving net2net** growth
-— each bigger net starts at the smaller one's *exact* function (output-equivalence ~1e-4), so
-it inherits strength and trains into the extra capacity with no cold restart. The **settled**
-capacity finding (§9 head-to-head, §11 confirmation):
+Replayed on 2026-12-26, colors swapped on every opening. An opening counts for a net when it wins
+it from both sides:
 
-- **Capacity × search is multiplicative, not additive.** A bigger net evaluates positions more
-  accurately, and that better evaluation *compounds* with search depth. Measured yardstick-free
-  (color-alternated head-to-head, n=40): the 64×4 / 96×8 / 128×10 nets **tie at 100 sims** but
-  the 128×10 **wins 40-0 at 200 sims**. Net quality × search depth is the AlphaZero net/search
-  duality, on our own board.
-- **`128×10+bigbuf` is the strongest** (§9): 40-0 over the old 96×8 "champion." The 96×8 crown
-  came from the broken Rapfi tiers (§8); head-to-head it is the weakest well-trained net.
-- **Capacity needs data.** The 128×10 overfit on a 400k buffer (37.5% aggregate) and recovered
-  on a 1.5M buffer — capacity and data are *complements*, not substitutes.
-- **Honest caveat (don't over-read absolute capacity):** epochs are confounded (64×4 e909 has
-  ~2-3× the 128×10's / 96×8's training), so a clean capacity magnitude needs **same-epoch**
-  head-to-heads (open work). The *shape* (tie@100 / dominate@200) is the multiplicative
-  signature regardless.
+| match | sims | openings won from both sides | games |
+|---|---|---|---|
+| `96×8 e499` – its seed (= `64×4 e909`) | 100 | **34 – 6** of 200 | 228–171–1 |
+| `128×10 e502` – `64×4 e909` | 100 | **36 – 14** of 200 | 222–178 |
+| `128×10 e502` – `64×4 e909` | 200 | 7 – 2 of 40 | 45–35 |
+| `128×10 e502` – `96×8 e499` | 100 | 26 – 19 of 200 | 207–193 |
+| `128×10 e502` – `96×8 e499` | 200 | 3 – 1 of 40 | 42–38 |
+| `deepgen e621` – `96×8 e499` | 100 | 11 – 7 of 100 | 104–96 |
+
+- **Training at 96×8 helped.** 34 to 6 is about 1 in 100,000 by luck.
+- **128×10 is ahead of 64×4, and level with 96×8** as far as 200 openings can tell.
+- **Capacity × search: open.** The margin over `64×4` is the same at both budgets.
+- **Capacity needs data** rests on the weightless-Rapfi evals (400k buffer 37.5% aggregate,
+  recovered on 1.5M), at n=8 to 16 per read. A hint, not a verdict.
+- **Epochs are confounded** (64×4 e909 has two to three times the others' training), so a clean
+  capacity magnitude needs same-epoch matches.
 
 **Methodological keeper:** a negative result ("more data didn't help the 96×8") is a real
 finding when it's a clean single-axis A/B — it *reallocates the search*. The learning is the
@@ -144,8 +145,8 @@ garbage once the net crushed it). Two hard-won eval lessons:
 - **Wait for the capacity-sensitive measurement.** The 128×10's first eval read
   50% at 1000ms (looked like a *loss* vs the 96×8) — but 88% at 5000ms (matching
   the 96×8's mature peak, *early*). The 1000ms-only read would have wrongly
-  killed a promising capacity step. The deep-TC tier is where capacity shows;
-  read both tiers before judging.
+  killed a promising capacity step. *(2026-12-26: these were 8-game reads, so the
+  difference between the tiers is the noise of the bullet above, not capacity.)*
 
 **Negative results are findings too:** the FPU eval-lever that gave the 9×9
 champion its 100%-ladder-sweep does **not** transfer to 15×15 (clean A/B, no
@@ -214,67 +215,58 @@ step backed by evidence, every champion preserved, with two genuine bugs
 None of which dims the actual artifact: **we learned, concretely and on our own
 board, how AlphaZero teaches itself to defend — and how to grow that skill.**
 
-## The yardstick reckoning (chronicle — §8–§11, compressed)
+## The yardstick reckoning (§8–§11, rewritten 2026-12-26)
 
-> **This is the compressed, forward-reading version of the original §8/§9/§10/§11.** The full
-> blow-by-blow (8A-8H sub-findings, every table, the mechanistic guesses, the INCONCLUSIVE
-> re-test) *(removed; see note above)*.
-> Read it forward as one story:
+> The June version of this story had a broken ruler and a true one that exposed it. Both rulers
+> were broken, and the second one worse. *(June's text: `git show 08e004d:` this page; the full
+> chronicle: `git show ca76350:wiki/_archive/topics/alphazero-lessons-yardstick-saga.md`.)*
 
-**§7 flagged the yardstick as a soft spot; pulling that thread unravelled the campaign's
-rankings.** Three things were wrong with the Rapfi yardstick, each worse than the last:
+**§8 — the engine.** Two faults were real and one was ours:
 
-- **(8A) Wrong engine.** Our `pbrain-rapfi` was the **weightless classical** build, not the
-  rated ~2625 NNUE engine stamped on every eval row. We were beating *weak* Rapfi. (Fixed this
-  session — the NNUE `mix9svq` weights load and search.)
-- **(8B) Wrong device + under-powered n.** `ladder_eval` defaulted to CPU, systematically
-  understating model strength (MPS 96% vs CPU 79%, n=24); and the load-bearing "reversal"
-  number was a single n=16 read, violating our own "never a single number" rule.
-- **(8C) The big one — Rapfi never used its search time.** It budgets ~5s then self-terminates
-  after ~500 nodes / ~1-2ms / depth ~10 on *every* position and *every* `timeout_turn`. So the
-  "1000ms" and "5000ms" tiers the whole campaign quoted were **the same shallow engine measured
-  twice.** The "capacity pays at depth" and "reversal at depth" stories were built on a depth
-  axis that did not exist.
+- **(8A) Wrong engine. Stands.** Our `pbrain-rapfi` was the **weightless classical** build, not
+  the rated NNUE engine stamped on every eval row.
+- **(8B) Wrong device. Stands.** `ladder_eval` defaulted to CPU and understated the nets
+  (MPS 96% vs CPU 79%, n=24).
+- **(8C) "Rapfi never uses its search time." False.** The probe piped `… DONE, END` in one go, so
+  the engine was told to quit while it was thinking. Same binary, settings and boards at 5000 ms:
+  with `END` right behind `DONE`, 301–479 positions in 1 ms with weights and 1,463–2,021 without;
+  with `END` held back until it answers, 1.3–2.2 million and 5.5–7.4 million. In June's own
+  matches, replayed with June's code, the weightless engine used most of its time on 18 of 99
+  moves at 1000 ms (8–0 for the champion) and 34 of 127 at 5000 ms (4–4); nearly all the quick
+  moves came after it had found a forced win or loss. The two tiers were two tiers.
 
-**§9 — the reckoning.** With the yardstick exposed, we ran the preserved nets **directly
-against each other** (color-alternated, sims-matched, match.py-validated: champion-vs-self =
-50%). The result overturned the headline rankings: `{128×10, 64×4} ≫ 96×8-"champion" ≫
-deepgen`. The broken yardstick had **crowned the weakest trained net** (96×8, beaten 40-0 by
-both a bigger *and* a smaller net) and **made us abandon a tied-strongest net** (128×10, retired
-on a "reversal" that never happened).
+**§9 to §11 — the head-to-head.** The preserved nets then played each other: `match.py`, 40 games,
+100 or 200 sims, from an empty board. All 23 results that day were exactly 0%, 50% or 100%. MCTS
+without noise is deterministic, so a 40-game match held two different games, one per color, 20
+times each. `--random-opening-moves` was added at 15:23 UTC, two minutes after the last of the 23
+had started, and the retraining checks that followed did not use it. Their "noisy, non-monotonic 100 → 100 → 50 → 75%"
+was four two-game results; the 75% was one win and one draw, twenty times each.
 
-**§8F — the yardstick actively hid a regression.** The `deepgen` experiment (deeper self-play
-search, 200 sims) looked great on every internal signal (vl↓, plies↑, 83% vs the shallow Rapfi)
-— but head-to-head it was **0-40 vs the champion at 100 sims**. Deeper self-play doesn't add
-strength; it **specializes** the net to its training search depth (it offloads judgement to the
-search, then can't stand without it). A net inherits the search budget it was trained under.
+What each verdict becomes, from varied openings (§2):
 
-**§10 — the silent self-play regression.** The 96×8 "champion" was measured to be **40-0 worse
-than its own untrained net2net seed** — 400 epochs of training ran it *backwards*, while
-`plies`/`vl`/internal-ladder all looked healthy the whole way. A `G15-96x8-redo` re-test was
-**INCONCLUSIVE** (noisy, non-monotonic 100→100→50→75% vs seed, never fell below seed, stopped
-before the original's collapse epoch), so whether the v8 recipe *systematically* regresses 96×8
-is unresolved — but the hazard (train-backwards while metrics applaud) is real and recurred.
-Two operational gates fell out: **gate champion-promotion on head-to-head vs the prior champion**,
-and **spot-check vs the frozen seed** before continuing past ~100 epochs — and **freeze the
-peak live** (the strong e234 redo checkpoint was lost to `keep_last_n` pruning).
+- **§9 "96×8 is the weakest, beaten 40-0 by a bigger *and* a smaller net":** level with the
+  bigger one, ahead of the smaller one.
+- **§8F "deeper self-play ruined the net, 0-40":** level with its parent. *(Our saved copy wins
+  the empty-board match 40-0 at 100 sims, where June recorded 0-40. We can't tell whether the
+  file or the arithmetic changed; with two games per match, one different move is enough.)*
+- **§10 "trained itself backwards below its own seed":** it beats the seed 34 openings to 6.
+- **§11 "tie at 100 sims, 40-0 at 200":** the same margin at both.
 
-**§11 — capacity×search confirmed clean, the reversal retracted.** A yardstick-free test closed
-the question: the three nets tie at 100 sims and the 128×10 dominates 40-0 at 200 sims — the
-**multiplicative signature**. §2's original "capacity pays at depth" was right; §2a's "reversal"
-was the measurement lying. **128×10 is champion specifically *because of* depth** (it converts
-more search into more wins).
+**Three chances to catch it, all missed on the day or the day after:**
 
-**The meta-lesson (the whole thing in one line):** *a broken yardstick doesn't add noise — it
-can invert your ranking, so you crown the worst option and discard the best, with every internal
-signal applauding.* The same shape recurred five times in two days (deep-TC tiers, the "88%
-ceiling," the capacity "reversal," the deepgen "improvement," the champion selection) — every one
-dissolved under a direct head-to-head. The cheap insurance we should have had from day one: a
-**color-alternated match against the preserved champion gates every "did this help?" decision**;
-the external ladder is for an *absolute* rating only once it's actually fixed (NNUE + genuinely
-deep search + balanced swap2 openings). Frozen artifacts: `g15_128x10_bigbuf_eval502.pt` (real
-strongest), `g15_champion_e909.pt` (64×4, tied), `g15_96x8_deepgen_searchspec_e621.pt` (the
-cautionary tale).
+1. **The check could not fail.** `champion-vs-self = 50%` validated the harness. From one opening
+   a deterministic net against itself is one game seen from both colors: 50%, always.
+2. **The check that would have caught it died quietly.** That evening's red team was to repeat the
+   40-0 with fresh openings. It hung without output and was written off (§12F).
+3. **The right answer was in the notebook the next morning.** On 2026-06-16 the new promotion gate,
+   which varies openings, put `e502` at 57% against the `128×10` seed and 52% against the `96×8`
+   seed, at 200 sims. Those seeds *are* the `96×8` champion and the `64×4` net (§2), so these were
+   the matches the day before had scored 40-0. The notebook called it a tight plateau, and nobody
+   compared the two entries.
+
+**The meta-lesson:** *when you replace a ruler, test the new one at least as hard as the old one.*
+A surprising result that arrives with a new instrument is news about the instrument first. Count
+the different games, not the games. And give the instrument a check that could come out wrong.
 
 ## 12. Where we actually stand vs engines — and how hard we tried to disprove it (2026-06-15)
 
@@ -286,15 +278,17 @@ champion-vs-self = 50%).
 
 | Rapfi config | result | per-color |
 |---|---|---|
-| Shallow NNUE (mix9svq, early-stop) | 62.5% (25-15) | black 85% (17-3), white 40% (8-12) |
+| NNUE (mix9svq), all cores *(June called it "shallow, early-stop"; it was not)* | 62.5% (25-15) | black 85% (17-3), white 40% (8-12) |
 | Deep NNUE (force-full-search, db off) | 66.2% (26-13-1) | — |
 | Full-strength NNUE (depth 32-53 verified, 18 cores, db on, full 5s) | 62.5% (25-15) | black 85% (17-3), white 40% (8-12) |
 
-The full-strength result is BYTE-IDENTICAL to the shallow one. Same seed and openings,
-deterministic champion, and Rapfi played the same moves at depth 15 and depth 40: its deep search
-and database changed zero games. So we beat Rapfi ~62-66% robustly across its strength settings —
-but "full strength" ≈ "shallow" because Rapfi's NNUE move-selection is depth-insensitive in these
-positions.
+*(Rewritten 2026-12-26.)* June read the equal first and third rows as "Rapfi played the same moves
+at depth 15 and depth 40, so its choice doesn't depend on depth". Only the totals were compared,
+never the moves, and the first row's engine was not shallow: during its match it kept 16 cores
+busy. The probe that called it shallow had cut it off (§8C). All three rows are one engine with
+its full time, so they agree within noise and say nothing about depth. They also share seed 0 and
+so the same 20 openings: this is about 40 games' worth of evidence, not 120. What stands is
+62.5% of 40 games (95% interval 47 to 76) against this build.
 
 ### 12B — Why this is NOT "we beat a champion" (the cork stays in)
 
@@ -305,6 +299,7 @@ Honest demolition:
    The force-full-search patch could have degraded its move quality.
 2. **Depth-insensitivity is a yellow flag.** A genuinely strong engine usually plays better with
    1000× more search. Rapfi didn't change a move. That is suspicious, not reassuring.
+   *(2026-12-26: the flag was right. The engine had been searching deep in both matches.)*
 3. **~Half the margin is first-mover edge.** Black 85% / white 40%: as the side-to-move defender
    we lose most games. White-side defense is our real, concrete, demonstrated weakness.
 4. **Small-n, one engine, one harness, one session.** n=40 with a novel setup means every number
@@ -409,8 +404,8 @@ RESTART before BOARD, bare `X,Y` move). This section is the **brain** side — w
 exposed our own net *as* a Gomocup engine (`gomoku/gomocup_brain.py`, #31 commit
 `1834df0`; shell wrapper `scripts/run-gomoku-az`, registerable via
 `external:cmd=run-gomoku-az --checkpoint X --sims N`) — and immediately hit a
-silent strength loss that is the §10/§8F "internal-looking-healthy ≠ actually-strong"
-theme in a new place: **the protocol itself can sandbag the net.**
+silent strength loss, "internal-looking-healthy ≠ actually-strong":
+**the protocol itself can sandbag the net.**
 
 ### The trap: a history-conditioned net through an order-free protocol
 
@@ -465,10 +460,8 @@ dump is sufficient to rebuild *where the stones are* but not *when they arrived*
 a net that consumes recency planes treats the missing-order input as out-of-distribution
 and quietly underperforms. The Gomocup `BOARD` command is *explicitly* order-free for
 gomoku, so the only faithful drive is incremental (`TURN`), letting history accumulate
-move-by-move. This generalizes the project's recurring **silent self-play regression**
-theme (§10) and the deepgen specialization (§8F): *internal-looking-healthy ≠
-actually-strong; gate on real head-to-head.* Here the lie was not in the metric or
-the recipe but in the **I/O adapter** — the net was fine; the protocol bridge fed it
+move-by-move. *Internal-looking-healthy ≠ actually-strong; gate on real head-to-head.*
+Here the lie was not in the metric or the recipe but in the **I/O adapter** — the net was fine; the protocol bridge fed it
 garbage and nothing flagged it until a direct same-checkpoint comparison did. Cheap
 insurance, same as everywhere else in this campaign: A/B the new path against the
 known-good path on one fixed checkpoint before trusting it.
@@ -479,7 +472,7 @@ known-good path on one fixed checkpoint before trusting it.
 it (the #30 "calibrated yardstick" epic) and reports an honest **partial failure**.
 The headline is not a strength number — it is that *we tried to produce one and the
 calibration came out backwards*. That refusal-to-print is the finding, and it is the
-project's "be suspicious / a failure that teaches is value" ethos (§3, §8E, §10, §13)
+project's "be suspicious / a failure that teaches is value" ethos (§3, §13)
 doing exactly its job: the tooling **flagged its own broken output instead of
 laundering it into a confident Elo**.
 
@@ -576,7 +569,7 @@ produced **zero errors and refused to over-claim**. And the white-side defense g
 (#33) is now **confirmed and quantified** — the concrete, actionable next target. The
 honest one-liner: *the ruler is bent, the tool correctly told us so instead of lying,
 and the one number we can trust says our defense is the hole.* Same discipline as
-§10 and §13 — gate on real, harness-native head-to-head; never trust an anchor (here a
+§13 — gate on real, harness-native head-to-head; never trust an anchor (here a
 *published Elo*) you have not validated under your own conditions.
 
 ## 15. White-side defense is a TRAINING gap (search-invariant, not an eval flag) (2026-06-15)
@@ -648,7 +641,7 @@ search/eval knob** is, by elimination, in the **weights**, not the search.
 ### Why this is the verdict (the ethos, again)
 
 This is the project's recurring *"internal-looking-healthy ≠ actually-strong / be
-suspicious"* discipline (§3, §8E, §10, §13, §14) applied to the **fix** rather than
+suspicious"* discipline (§3, §13, §14) applied to the **fix** rather than
 the metric: the cheap eval-side fix *looked* plausible (it worked on the weak
 searcher, exactly as the 9×9 wiki promised) and was **falsified on the real
 attacker**. Had we trusted the depth-4 read, we'd have shipped an FPU flag and

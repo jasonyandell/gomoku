@@ -52,6 +52,7 @@ def test_parallel_match_returns_consistent_counts(tiny_checkpoint_path):
     assert isinstance(res, MatchResult)
     assert res.n_games == 4
     assert res.wins + res.losses + res.draws == 4
+    assert res.different_games == 4  # the opponent moves at random
 
 
 def test_parallel_match_games_actually_play(tiny_checkpoint_path):

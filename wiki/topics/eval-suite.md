@@ -22,8 +22,8 @@ warm-pool wrapper is [rapfi-pool.md](rapfi-pool.md).
    is garbage. Export it before any eval of a non-9×9 net:
    `export GOMOKU_BOARD_SIZE=13`.
 3. **Gate on H2H + the per-color columns, NOT internal elo.** Fixed baselines
-   SATURATE (#100: the champion reads 62% vs heuristic yet 40-0s the control
-   the heuristic-elo calls its equal). Anchored elo caps ~1700. The robust
+   SATURATE (#100: the champion reads 62% vs heuristic yet scores 80% against the
+   control the heuristic-elo calls its equal). Anchored elo caps ~1700. The robust
    verdict is head-to-head vs a fixed reference plus the black/white split.
 4. **The white column is the defense gate.** Our attack-only specialists win
    as black (they force a VCT) and go **0/20 as white** vs anything that
@@ -73,8 +73,8 @@ uv run gomoku-arena "model:checkpoint=$CKPT,sims=100" vs rapfi@50ms \
 Native arm64 Rapfi-NNUE (mix9svq weights, single-thread) — the first honest
 strength reference past the ~1700 ladder ceiling (#40/#28). The arena spins a
 warm `RapfiPool` and fans engine moves across it (`--engine-pool-size`, default
-8). Rapfi must be a real NNUE build — the stock classical config is weightless
-and ignores search time (#28). If you drive Rapfi outside the arena (e.g.
+8). Rapfi must be a real NNUE build — the stock classical config is weightless and
+weaker (it does use its time; #28 said otherwise by mistake). If you drive Rapfi outside the arena (e.g.
 `scripts/eval_vs_rapfi.py --jobs J`, parallel spawn-pool, #52), pass the
 `run-rapfi` WRAPPER, not the bare binary, so the NNUE loads. See
 [reliable-eval-set.md](reliable-eval-set.md) and
@@ -91,8 +91,10 @@ uv run gomoku-arena "model:checkpoint=A/worker_weights.pt,sims=100" \
 Pure torch, never crashes. Non-transitive across recipes, so pin ONE fixed
 reference (a frozen champion) and read every candidate against it. Paired
 4-ply openings (`--random-opening-moves 4`) neutralize first-mover advantage;
-each color-swap pair shares one opening. This is the measure to gate on
-(gotcha #3). Two nets contend for MPS, so net-vs-net runs the two batched calls
+each color-swap pair shares one opening. **Never leave them out:** from an empty
+board two nets without noise play two games, however many you ask for, and the score
+comes out 0%, 50% or 100%. The output counts `different_games`; read it beside the
+score. This is the measure to gate on (gotcha #3). Two nets contend for MPS, so net-vs-net runs the two batched calls
 back-to-back (still fast, just no CPU/MPS overlap).
 
 ### (4) Bare net vs finisher-armed (VCT finisher A/B, #109)
@@ -143,13 +145,11 @@ a soundness gate on the training data.
 | from-scratch+fin vs warm-start+fin [H2H] | 20-20 | 20-0 | 0-20 |
 | **OLD 128×10** (bare) vs **rapfi@50ms** | 3-37 | 3/20 | 0/20 |
 
-The lesson is entirely in the columns: our nets go **0-40 vs rapfi**, and the
-H2H is **exactly 50/50, purely color-determined** — whoever is black forces a
-VCT, both nets are behaviorally identical attack specialists (no skill delta;
-the aggregate 50% hides that). The OLD full-game 128×10 net — which we "never
-focused on defense" — **beats both sound-world nets 40-0 and scores 7.5% vs
-rapfi where ours score 0%**, because it trained on full games and learned to
-defend. Net+finisher was NOT a product at 13×13; it's a black-only party trick.
+The lesson is in the columns: our nets go **0-40 vs rapfi**, and White never wins. It is also in
+what the table didn't show *(added 2026-12-26)*: the H2H row is **two different games**, twenty
+times each, because nobody varied the openings. Read as "exactly 50/50, no skill delta" it was
+wrong: over 400 openings the warm-start net wins 438-327. Today the arena prints the count of
+different games and warns when most were repeats. Net+finisher was NOT a product at 13×13.
 Full entry: TRAINING_WIKI 2026-07-02 (#113 morning). Recipe context:
 [sound-world-recipe.md](sound-world-recipe.md).
 

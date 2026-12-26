@@ -68,7 +68,7 @@ per-color/ply metrics) and an archive-start lever — and, honestly, *didn't bea
 WL4's ceiling*. A clean null result, recorded as one.
 
 **The 9×9 era closes (June 12).** The champion goes **43W–3L–74D over 120 games vs
-Rapfi** (a Gomocup-2625 engine) at 9×9 — three losses total. A derby (v9) shows
+Rapfi** (a Gomocup winner, here without its neural weights) at 9×9 — three losses total. A derby (v9) shows
 bigger nets *lose* at 9×9. An eval-only flag (`--fpu-reduction-c 0.45`) sweeps the
 whole anchored ladder to 100%. Verdict: the 9×9 board is exhausted. Time to
 graduate.

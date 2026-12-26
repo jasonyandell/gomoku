@@ -1,5 +1,10 @@
 # Overnight investigation notes — 2026-06-14/15 (session dbe0609b)
 
+> **Read this first (2026-12-26).** These notes are kept as written, and their headline is wrong.
+> Every 40-0, 0-40 and 50% below was two different games, twenty times each, and Rapfi was never
+> "shallow": our probe told it to quit while it was thinking. What the replays say:
+> `TRAINING_WIKI.md` 2026-12-26 and `wiki/topics/alphazero-lessons-15x15-gomoku.md` §2, §8 to §11.
+
 Autonomous overnight session. Jason handed me a free GPU + "keep trying things,
 eval vs Rapfi hourly, keep the wiki updated (primary artifact), stay resumable."
 Started toward a "search-depth axis" training experiment (#27) but the FIRST

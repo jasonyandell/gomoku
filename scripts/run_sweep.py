@@ -219,25 +219,10 @@ CELLS: dict[str, Cell] = {
                 extra_worker_args=["--gumbel-root", "--gumbel-m", "16",
                                    "--value-discount", "0.98"],
                 extra_train_args=["--sgd-steps-per-epoch", "64"]),
-    # G15-96x8-redo (2026-06-15): RE-TRAIN from the GOOD net2net seed to diagnose
-    # the silent self-play regression. Context: the original G15-96x8 run trained
-    # 400+ epochs and was crowned 15×15 champion — but head-to-head (2026-06-15)
-    # reveals it is CATASTROPHICALLY REGRESSED: its own untrained net2net seed
-    # (g15_96x8_seed.pt) BEATS the trained e499 champion 40-0, and that seed
-    # TIES the 64×4-e909 (50%). So 400 epochs of self-play made the net 40-0 WORSE
-    # than its starting point. This was INVISIBLE to every internal signal throughout:
-    # plies 30-48, vl 0.17-0.25, internal-ladder win-rates 85-100% — all healthy.
-    # The net2net grow itself was valid (output deviation <1e-4); the regression is
-    # in the TRAINING, not the grow step. Two hypotheses:
-    #   H1 CAPACITY: a re-run with the same recipe will produce a strong 96×8 net
-    #      (the original run was an unlucky outlier / one-off data-flow artifact).
-    #   H2 RECIPE: the v8 recipe systematically regresses 96×8 via self-play
-    #      distribution drift — a second run will also crater vs its seed.
-    # Evaluation: head-to-head vs the FROZEN seed and vs 64×4-e909, NOT Rapfi
-    # (the Rapfi yardstick is broken — §8 of alphazero-lessons-15x15-gomoku.md).
-    # A re-run that BEATS its seed (H1) rebuilds confidence in capacity monotonicity
-    # and unlocks 96×8 as a valid step on the capacity ladder. A re-run that REGRESSES
-    # again (H2) pins the recipe as the cause and points to recipe surgery.
+    # G15-96x8-redo (2026-06-15): RE-TRAIN from the net2net seed, to see whether the
+    # recipe makes a 96x8 net worse. The reason for this cell was a measuring mistake:
+    # "the seed beats the trained e499 champion 40-0" was two games, twenty times each.
+    # From varied openings e499 beats its seed 34 openings to 6 (TRAINING_WIKI 2026-12-26).
     # Seed: sweep_runs/g15_96x8_seed.pt (the good net2net grown checkpoint).
     # BYTE-IDENTICAL to G15-96x8 — only the run-dir name changes.
     "G15-96x8-redo": Cell("G15-96x8-redo-board15", sgd_per_game=1.0,
@@ -285,14 +270,12 @@ CELLS: dict[str, Cell] = {
                 extra_worker_args=["--gumbel-root", "--gumbel-m", "16",
                                    "--value-discount", "0.98"],
                 extra_train_args=["--sgd-steps-per-epoch", "64"]),
-    # G15-96x8-cont100 (2026-06-15, #27 control): the CONTROL ARM for the deepgen
-    # result. deepgen (200-sim self-play, warm from champion) REGRESSED: at sims=100
-    # it lost 0-40 to the frozen champion, at sims=200 it was 50-50 — search-
-    # SPECIALIZED, not stronger, and the shallow Rapfi yardstick masked it (83%).
-    # Q: is that the 200-sim change, or does ANY continued training degrade the
-    # champion? cont100 = BYTE-IDENTICAL to deepgen EXCEPT n_simulations=100 (the
-    # champion's own regime). Same warm-start (--resume g15_champion_96x8_e499.pt),
-    # same recipe. Measure by head-to-head vs the FROZEN champion (yardstick-free):
+    # G15-96x8-cont100 (2026-06-15, #27 control): the CONTROL ARM for deepgen above.
+    # June read deepgen as REGRESSED (0-40 to the frozen champion at sims=100); that was
+    # two games, and from 100 varied openings the two are level (TRAINING_WIKI 2026-12-26).
+    # Q: does continued 100-sim training change the champion? cont100 = BYTE-IDENTICAL to
+    # deepgen EXCEPT n_simulations=100. Same warm-start (--resume g15_champion_96x8_e499.pt),
+    # same recipe. Measure head-to-head vs the FROZEN champion, from varied openings:
     #   >50% = continued 100-sim training IMPROVES the champion (reopens "saturated")
     #   ~50% = champion saturated at 100 sims; deepgen's regression was the 200 sims
     #   <50% = warm-continuation itself degrades (fragile peak)

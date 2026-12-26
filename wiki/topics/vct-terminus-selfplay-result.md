@@ -1,16 +1,21 @@
 # VCT-terminus self-play — the 9×9 A/B result (#100)
 
-> **Status: HISTORICAL — RESULT (2026-06-30): VCT-terminus self-play is a THROUGHPUT WIN
-> but a ROBUSTNESS LOSS.**
+> **Status: HISTORICAL — RESULT** *(2026-06-30; head-to-head replayed and corrected 2026-12-26)*:
+> **VCT-terminus self-play is a THROUGHPUT WIN, and at equal epochs the net it makes is somewhat
+> weaker than its control.**
 > A net trained to end each self-play game at the first cap50 VCT (idea-pile #11, built #98/#99)
-> reaches the **same fixed-baseline strength** as a play-to-five control at **~45% of the wall-clock** —
-> but **loses head-to-head to that control 75–25 (0 wins in 120 games, every config)** and **0–40** to
-> the frozen champion. Mechanism: ending every game at the first VCT (≈ply 9 in self-play) means the net
-> only ever learns to beat a *non-defending copy of itself* by rushing to a forced win; it never learns to
-> defend or play from behind. Against any opponent that defends well enough to deny a VCT (the control, the
-> champion, even a shallow Rapfi@50ms) it **never reaches a VCT at all (finisher fires = 0)** and collapses.
-> This is idea-pile #11's own caveat — "terminating at VCT removes the defender's play-it-out learning" —
-> confirmed as the **dominant** effect: **attack-only specialization, a cousin of fast-attack collapse.**
+> reaches the **same fixed-baseline strength** as a play-to-five control at **~45% of the
+> wall-clock**. Head to head, from 200 random openings, it scores **41%** against that control
+> (45% with the finisher) and **13%** against the frozen champion. A match at equal wall-clock was
+> never played.
+>
+> **What was wrong.** Until 2026-12-26 this page said "0 wins in 120 games" against the control,
+> "0–40" against the champion, and "the finisher never fires". Those matches paired two
+> deterministic nets from an empty board, so every "40 games" was two games, twenty times each: the
+> same trap as [June's head-to-head](alphazero-lessons-15x15-gomoku.md) (§9 to §11), two weeks after
+> the match tool had learned to vary openings. "Robustness loss", "attack-only specialization" and
+> "collapses" were built on it.
+> *(The old text: `git show 08e004d:wiki/topics/vct-terminus-selfplay-result.md`.)*
 
 ## The experiment (matched 9×9 A/B)
 
@@ -45,8 +50,8 @@ generation; "100 epochs" is 6 400 SGD steps). wandb: terminus `cc0fy0ao`, contro
 
 - Both **fast-attack-narrow** (plies collapse); the terminus harder/earlier — it is *directly rewarded for
   reaching a VCT as fast as possible*, so it converges to ~ply 9. By the launch-runbook's balanced-baseline
-  test the collapse looks *healthy* (all three rungs h/la2/la4 climb together, not one-trick) — the defect
-  is **relational** and only shows up head-to-head.
+  test the collapse looks *healthy* (all three rungs h/la2/la4 climb together, not one-trick); the
+  difference shows up head-to-head.
 - **Strength climbs only in the EXTENDED epochs.** Raw internal elo sat at ~389 through e100, then broke
   out (terminus 389→1366; control 603→1347). **100 epochs was pure smoke** — the whole result needed ≥500.
 - **Throughput win (real, holds):** the terminus reaches *equal* fixed-baseline strength at **~45% of the
@@ -75,57 +80,58 @@ largest exactly for aggressive/short-game recipes where EMA smoothing does the m
   opponent the net can still out-attack.
 - **Fixed baselines saturate** for strong nets — heuristic/la2 draw heavily (control 20-0-20 vs la2), so
   they cap out and stop discriminating. \*The champion's "low" 62% is **draw-saturation, not weakness** (it
-  goes 40-0 on the control H2H). **Corollary: at this strength on 9×9 the fixed baselines are a coarse
+  scores 80% against the control over 400 varied games). **Corollary: at this strength on 9×9 the fixed baselines are a coarse
   ruler — gate on H2H.**
 - terminus ≈ control on fixed baselines (terminus better vs la2/la4-with-finisher, control better vs
   heuristic) — a **near-tie**, at ~half the terminus's wall-clock.
 
-## Head-to-head (n=40, non-transitive — the discriminating ruler)
+## Head-to-head (replayed 2026-12-26 from varied openings)
 
-| matchup | winrate (first net) | finisher fires |
-|---|---|---|
-| terminus+finisher vs **control**-raw | **25%** (0W-20L-20D) | **0**/1060 |
-| terminus+finisher vs control+finisher | 25% (0-20-20) | 40/2120 |
-| terminus-raw vs control-raw | 25% (0-20-20) | 0 |
-| terminus+finisher vs **champion**-raw | **0%** (0-40-0) | **0**/760 |
-| terminus+finisher vs champion+finisher | 0% (0-40-0) | 80/1540 |
-| **champion**-raw vs control-raw (calib) | **100%** (40-0-0) | — |
+EMA weights, 100 sims, 200 openings of four random stones, each played with both colors. July's
+column is what its 40 games amounted to: one result per color.
 
-**The terminus wins 0 of 120 games vs the control**, in every config, and **never reaches a single VCT**
-(fires = 0/1060). It draws as black (first-move cushion), loses every white game. The finisher is *inert*
-because there is no VCT to convert — the control's full-game defense denies it. Same story, harder, vs the
-champion (0-40; it denies every VCT too). **Pecking order: champion ≈ Rapfi@50ms ≫ control > terminus.**
+| matchup | July (2 games) | replay, 400 games (w-l-d) | score | as black | as white |
+|---|---|---|---|---|---|
+| terminus vs **control** | 25% | 147-221-32 | **41%** | 97-83-20 | 50-138-12 |
+| terminus+finisher vs control | 25% | 170-207-23 | 45% | 112-75-13 | 58-132-10 |
+| terminus+finisher vs control+finisher | 25% | 150-235-15 | 39% | 107-82-11 | 43-153-4 |
+| terminus vs **champion** | not played | 38-334-28 | 13% | 34-146-20 | 4-188-8 |
+| terminus+finisher vs champion | 0% | 53-323-24 | 16% | 40-142-18 | 13-181-6 |
+| terminus+finisher vs champion+finisher | 0% | 50-329-21 | 15% | 40-144-16 | 10-185-5 |
+| **champion** vs control (calibration) | 100% | 270-27-103 | 80% | 169-3-28 | 101-24-75 |
 
-## The mechanism (why both predictions — Jason's and Claude's — lost)
+- **The order stands:** champion ≫ control > terminus. The size of the second step does not.
+- **The finisher does fire:** 48 times in 40 games against the control and 8 times in 40 against the
+  champion (July counted 0 and 0). The net reaches forced wins against a net that defends, now and
+  then even against the champion.
+- **In its own kind of position it is level with the control:** 175-201-24 from openings of six moves
+  drawn from the nets' own preferences (6 openings to 12 won from both sides). Most of the gap comes
+  from openings unlike its training games.
 
-- **Going in:** Jason predicted terminus+finisher would **crush** the control ("just needs to stumble on
-  one VCT → instawin, while the other must be flawless the whole way") and even beat the best-ever
-  champion. Claude hedged to a control-crush too, but flagged a counter-mechanism as a *risk*.
-- **What happened:** the counter-mechanism was the **whole story**. The terminus's self-play opponent was
-  *a non-defending copy of itself*; because every game ended at the first VCT (~ply 9, usually its own), it
-  accumulated **zero** experience defending or playing a long game. Its policy = "rush to a forced win
-  against something that won't stop you." Against an opponent that **does** stop you — defends soundly and
-  takes initiative — it never gets to attack (fires = 0), and the resulting long game is out-of-distribution.
-- The control, forced to play to five, learned **both** sides — which is why, at *equal fixed-baseline
-  strength*, it wins the sibling H2H 75-25. **Non-transitivity in the flesh** (the wiki's standing rule:
-  gate on fixed rulers / H2H-vs-frozen, never sibling-strength alone).
+## What it means (rewritten 2026-12-26)
+
+- **Both predictions were too bold.** Jason expected terminus+finisher to crush the control and
+  Claude leaned the same way. It scores 45%, on less than half the training time.
+- **The weak side is White.** As Black the terminus net is ahead of the control, as White it is far
+  behind. That fits July's explanation (a net whose games all end at the first forced win sees
+  little defense), and nobody has tested the cause.
+- **The match that would settle idea #11 was never played:** equal wall-clock. At the same 500
+  epochs the terminus net had ~45% of the control's time.
 
 ## Rapfi coda (for giggles)
 
 `champion+finisher vs Rapfi@50ms` (native mix9svq NNUE, 9×9, `run-rapfi`): **0W-0L-20D — 20 straight
-draws.** Even a shallow 50 ms Rapfi defends well enough to deny every VCT; the champion can't break through
-and never loses. On a 9×9 board sound defense walls the game off — it's drawish at this level, and the
-whole "reach-a-VCT" edge evaporates the instant the opponent can defend.
+draws**, from an empty board; how many of the 20 were different games was not recorded. The champion can't
+break through and never loses. On a 9×9 board sound defense walls the game off: it's drawish at this level.
 
 ## Verdict for idea-pile #11
 
 - **CONFIRMED:** the throughput/efficiency claim — equal fixed-baseline strength at ~½ the wall-clock,
   exact terminal values, ~half the plies.
-- **REFUTED as a way to train a strong/robust player:** ending at the VCT skips the defensive half of the
-  game, producing attack-only specialization that loses H2H to a play-to-five net of *equal* fixed-baseline
-  strength. Idea #11's own caveat is the dominant effect, not a footnote.
-- **NOT killed:** the seek-VCT *objective* ("reach a VCT") is intact; the defect is specifically the missing
-  **defense**. Untested fixes: keep recording moves past the terminus for the *losing* side (defense data);
+- **OPEN (July said "refuted"): whether it trains a strong player.** At equal epochs it trails its control
+  by 5 to 11 points in 100. At equal wall-clock nobody has looked.
+- **NOT killed:** the seek-VCT *objective* ("reach a VCT") is intact; the weak side is **defense**, as White.
+  Untested fixes: keep recording moves past the terminus for the *losing* side (defense data);
   mix terminus + full games; a curriculum that lengthens the terminus over training. Natural next probe is
   **#101** — train the terminus player long: does p90 plies ever hit 81 (learns to *avoid* VCTs) or does it
   get "wicked strong at short games"?
@@ -137,6 +143,9 @@ whole "reach-a-VCT" edge evaporates the instant the opponent can defend.
 > `selfplay/plies_p90` settles into a **rising-then-flattening fixed point at ≈14.5** (mean ≈9.6) — it gets
 > *sharper at the same short game*, never longer ones. Every dial converges: a **stable attractor in the
 > low teens**, ~6× short of 81.
+
+> *(2026-12-26: the p90 curve below stands. Where the text leans on #100's "never learned to defend", read it
+> as a guess: that evidence was two games per match.)*
 
 **The run.** #101 asked the natural next question of #100: if you train the terminus player continuously
 with `--internal-eval` **off** (just train, no train-time strength ladder), does `selfplay/plies_p90` ever
@@ -189,8 +198,8 @@ toward a full board; instead it asymptotes 6× short.
   *cap50*-detected VCT. As play sharpens, some genuine VCTs need **>50 nodes** and cap50 misses them, so
   **part** of the p90 creep is the detector **losing recall on the shifting distribution**, not the net
   genuinely defending longer. So the 11.9→14.5 rise over-states real defensive improvement — only
-  **`fires>0` vs a real opponent** (the #100 finisher yardstick) can settle "did it learn defense," and #100
-  already answered that **no** (fires = 0 vs the control/champion).
+  a match against a real opponent can settle "did it learn defense". #100 seemed to have answered no
+  (fires = 0); replayed from varied openings the finisher fires, so this is open.
 - **"Gets stronger at short games" is INFERRED, not measured.** #101 ran with `--internal-eval` **off**, so
   there is **no** strength number for this run — the "sharper" claim rests entirely on falling `loss/policy`
   and `loss/value`, not on any fixed-baseline or H2H measurement. Read it as a plausibility argument, not a

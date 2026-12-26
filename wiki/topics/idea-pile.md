@@ -219,6 +219,6 @@ can't invent a defense the position doesn't contain. See
 - **If re-running the rail on idx-2:** ONE lever on the rails-v0 cell — pair with
   `--tail-subsample` (#118, built, Jason-gated) — and pre-state the bet: plies RISE + white H2H
   climbs off 0 past e2000 with vl staying ≥0.10, the signature no prior attempt produced.
-  Do not stack a new net shape onto the same run (confound; the 96×8 trained-backwards incident).
+  Do not stack a new net shape onto the same run (confound).
 
 **Cost:** Seed A ≈ one oracle session, no training. Seed B = code-heavy (derby-idea sized).

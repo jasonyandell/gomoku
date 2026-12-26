@@ -48,7 +48,7 @@ engine** in `_NATIVE_ENGINES`. Zero wine.
 **Rapfi-NNUE** (`run-rapfi` → `pbrain-rapfi --config config.toml`) is now a
 default reliable anchor — the first honest strength reference past the ~1700
 ladder ceiling. It loads the mix9svq NNUE weights and searches to its full time
-budget (the #28 "weightless / under-search" yardstick bug is resolved), runs
+budget (#28's missing weights are fixed; its "under-search" was our own probe), runs
 single-threaded (Gomocup-legal), and never touches wine. Build/wrapper/coord
 details: [external-engine-baselines.md](external-engine-baselines.md) §
 *Rapfi-NNUE NATIVE ANCHOR ONLINE*. Absolute calibration (effective single-thread
@@ -88,8 +88,8 @@ but **natively, no wine**. Prime candidate **Rapfi** (Gomocup #1, GPL-3, C++17):
   yet (only `run-gomoku-az` + the wine `run-*` wrappers). Plan: build → add a
   `run-rapfi` wrapper → register `("rapfi", …)` in `_NATIVE_ENGINES`.
 - **Real blocker is #28, not the build:** the stock build uses Rapfi's internal
-  *classical* config (weightless, weak) and was found to **ignore search time**
-  (TC tiers illusory). For a trustworthy anchor: place the `mix9svq` freestyle
+  *classical* config (weightless, weak). #28 also said it **ignores search time**; it
+  doesn't, our probe told it to quit early (2026-12-26). For a trustworthy anchor: place the `mix9svq` freestyle
   NNUE weight + `config.toml` next to the binary, pin **one thread** (Gomocup
   single-core rule), and use a **node/depth cap** if time-control is ignored.
 

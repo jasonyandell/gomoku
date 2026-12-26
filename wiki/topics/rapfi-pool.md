@@ -122,10 +122,10 @@ keep this guarantee (see [eval-teacher-sensei.md](eval-teacher-sensei.md)).
 The single strength knob for Rapfi-as-yardstick is **think-time** (`timeout_ms`),
 not a node/depth budget. Once the mix9svq NNUE `config.toml` is in place, Rapfi
 searches to its **full time budget** — a 5 s move reached Depth 32 / ~2.4 M nodes
-(`advanced_stop_ratio = 0.9`), single-threaded (Gomocup-legal). This resolved the
-#28 "under-search / broken yardstick" wound, which had turned out to be the
-*weightless classical* build ignoring time, not Rapfi (#40 delivered the native
-anchor; details in [external-engine-baselines.md](external-engine-baselines.md)).
+(`advanced_stop_ratio = 0.9`), single-threaded (Gomocup-legal). The weightless
+classical build uses its time too; #28's "it ignores its time budget" came from a
+probe that told the engine to quit while it was thinking (corrected 2026-12-26;
+details in [external-engine-baselines.md](external-engine-baselines.md)).
 So longer `timeout_ms` = a stronger opponent, and time-control tiers are real and
 comparable. Absolute Elo calibration (effective single-thread strength under our
 harness + balanced/swap2 openings) is still pending (#35/#22).

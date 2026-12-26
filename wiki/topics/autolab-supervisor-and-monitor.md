@@ -214,7 +214,7 @@ sims=100, fixed-step async (`wave_mode=False`), 8 workers, `global_pool` +
   matured champion (saturated, near-zero Δelo). `derby-v9-small` is the
   purpose-built fresh-start clone for a "watch it learn from zero" night.
 - The v8 champion recipe is the project's **known-good 9×9 winner** (lost 3/120
-  vs Rapfi-2625 at 9×9; `TRAINING_WIKI.md`), so tonight is a *self-validating*
+  vs Rapfi (without its weights) at 9×9; `TRAINING_WIKI.md`), so tonight is a *self-validating*
   "the lab trains and climbs" demonstration. (Real new strength is a 15×15
   problem, gated on the board-size fix — out of scope tonight.)
 

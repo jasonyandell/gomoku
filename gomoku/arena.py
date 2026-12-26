@@ -41,6 +41,7 @@ CLI:
 from __future__ import annotations
 
 import re
+import sys
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 
@@ -457,6 +458,8 @@ class _Slot:
     rng: Rng
     done: bool = False
     winner_side: int | None = field(default=None)  # 0=black, 1=white, None=draw
+    start: bytes = b""  # the opening board, and every move after it
+    moves: list[int] = field(default_factory=list)
 
 
 def _build_slots(
@@ -515,6 +518,7 @@ def _build_slots(
                 state=state,
                 ply=ply,
                 rng=np.random.default_rng(seed + g_idx + 1),
+                start=state.board.tobytes(),
             )
         )
     return slots
@@ -524,6 +528,7 @@ def _advance_slots(group: list[_Slot], actions: list[int]) -> None:
     """Apply one picked action per slot, updating terminal/turn state."""
     for slot, action in zip(group, actions):
         side_just_moved = slot.ply % 2
+        slot.moves.append(int(action))
         slot.state = slot.state.apply(int(action))
         done, v = slot.state.is_terminal()
         if done:
@@ -545,7 +550,8 @@ def _result_from_slots(slots: list[_Slot]) -> MatchResult:
             outcomes.append(
                 (s.a_is_black, "win" if s.winner_side == a_side else "loss")
             )
-    return _match_result_from_outcomes(outcomes, len(slots))
+    played = {(s.a_is_black, s.start, tuple(s.moves)) for s in slots}
+    return _match_result_from_outcomes(outcomes, len(slots), different_games=len(played))
 
 
 def play_matches_batched_multi(
@@ -779,6 +785,7 @@ def main(argv: list[str] | None = None) -> int:
                     "a": raw[0],
                     "b": raw[1],
                     "n_games": result.n_games,
+                    "different_games": result.different_games,
                     "wins": result.wins,
                     "losses": result.losses,
                     "draws": result.draws,
@@ -792,13 +799,14 @@ def main(argv: list[str] | None = None) -> int:
     else:
         print(
             f"{raw[0]} vs {raw[1]}: {result.wins}W-{result.losses}L-{result.draws}D "
-            f"over {result.n_games} games (win rate {result.win_rate:.2%}) "
+            f"over {result.n_games} games, {result.different_games} different "
+            f"(win rate {result.win_rate:.2%}) "
             f"in {dt:.1f}s ({dt / max(result.n_games, 1):.2f}s/game)"
         )
+    if result.repeat_warning:
+        print(result.repeat_warning, file=sys.stderr)
     return 0
 
 
 if __name__ == "__main__":
-    import sys
-
     sys.exit(main())

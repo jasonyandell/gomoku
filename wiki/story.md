@@ -82,18 +82,23 @@ moved on to 15×15 and VCT-science).
 ## Chapter 5 — 15×15 and the wound (Jun 12–19)
 
 The 9×9 frontier closed with a certificate — the v8 champion took 43W-3L-74D
-off a 2625-elo Rapfi config — and the codebase went board-size-parametric
+off Rapfi (without its neural weights, as we learned later) — and the codebase went board-size-parametric
 (15×15 was nearly free on MPS; the old ceiling was dispatch-bound, not the
-Mac). Then came the project's most instructive failure: **the yardstick
-reckoning**. A broken Rapfi build (weightless, mis-clocked, wrong device)
-silently inverted our rankings — we crowned the weakest net and abandoned a
-tied-strongest one. Days of conclusions had to be retracted and re-derived; "**audit
-the yardstick before believing any result**" became bedrock
+Mac). Then came the project's most instructive failure, **the yardstick
+reckoning**, and it took two tries. In June we found that our Rapfi had been
+running without its weights, threw it out as a ruler and let the nets play each
+other. The scores came out 40-0 and 0-40, so we crowned one net, declared another
+"regressed below its own seed", and rewrote days of conclusions. In December we
+counted the games: from an empty board two deterministic nets play two games,
+however many you ask for. From varied openings the nets are close, and the
+"regressed" champion beats its seed. "**Audit the yardstick before believing any
+result**" became bedrock in June; its second half came in December: *test the new
+yardstick at least as hard as the old one*
 ([alphazero-lessons](topics/alphazero-lessons-15x15-gomoku.md)).
 
-Out of the wreckage came the corrected champion — the 128×10 bigbuf net — and
-with it the first honest contact with real opposition (2026-06-18): **black won
-42% of games vs Rapfi; white won zero of twelve.** The entire deficit was
+The 128×10 bigbuf net carried on, and gave us the first honest contact with real
+opposition (2026-06-18): **black won 42% of games vs Rapfi; white won zero of
+twelve.** The entire deficit was
 one-sided. We had found the wound. Four days later that lineage was
 re-specialized as ["Bruce Lee"](topics/bruce-lee-model.md) — the
 one-opening-ten-thousand-times bet (idx-2 only) that defined the next era.
@@ -141,9 +146,10 @@ hint about representation that still shapes the architecture debate.
 
 First attempt to cash the thesis in training:
 [VCT-terminus self-play](topics/vct-terminus-selfplay-result.md) (end every
-game at the first provable win) was a throughput *win* and a robustness
-*loss* — 0-of-120 against the play-to-five control. Training longer didn't
-help: the defensive ceiling is a **structural attractor**, and a supervised
+game at the first provable win) was a throughput *win*. It also looked like a
+robustness *loss*, 0-of-120 against the play-to-five control, until a December
+replay showed two games behind each 40; over 400 it scores 41%. Training longer
+didn't lengthen its games: self-play settles into a **structural attractor**, and a supervised
 defense head learned the representation while the policy ignored it — a
 ["sensor with no actuator"](topics/vct-defense-aux-head-result.md).
 
@@ -151,7 +157,7 @@ The fix was to edit the *games*, not the targets: the
 [**sound-world recipe**](topics/sound-world-recipe.md) — oracle-veto (no
 training game may contain an unpunished blunder) plus terminus plus line
 planes — structurally killed the 9–10-ply attractor. On 2026-07-02 the **9×9
-chapter closed**: the sound-world net drew the old champion 0-0-40, the
+chapter closed**: the sound-world net drew the old champion with both colors, the
 net+finisher hybrid took 95% off the heuristic, and the oracle settled the
 game itself — 9×9 freestyle is drawish between sound players, but a fast
 **black win within the cap50 horizon**
@@ -186,8 +192,9 @@ The era-independent spine, each earned the hard way:
 
 1. **Fast-attack collapse is the default fate** of self-play at this scale;
    watch `selfplay/plies_mean` and buffer-fill concavity.
-2. **Audit the yardstick first.** Broken rulers cost us more days than broken
-   nets ever did; gate on H2H vs a *frozen champion*, never siblings.
+2. **Audit the yardstick first, and the one that replaces it.** Broken rulers cost
+   us more days than broken nets ever did; gate on H2H vs a *frozen champion*, never
+   siblings, from varied openings, and count the different games.
 3. **White is losing because gomoku is unfair**, not because the net is dumb —
    know when a wound is a theorem.
 4. **The net steers, the oracle finishes** — put learning where approximation

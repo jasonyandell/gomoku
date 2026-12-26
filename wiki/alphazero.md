@@ -18,26 +18,26 @@ into the notebook (era-grouped, with run ids).
 - **Now:** the era moved 9×9 → **15×15**, then the **sound-world** recipe
   (oracle-veto + terminus). 9×9 sound-world validated; 13×13 graduation a
   structural negative (#113).
-- **Learned:** fast-attack collapse is the enemy; gate on H2H-vs-frozen-champion;
+- **Learned:** fast-attack collapse is the enemy; gate on H2H-vs-frozen-champion
+  from varied openings;
   white-side defense is the binding wound; the net + oracle beats the net alone.
 
 ## Best performance so far
 
 | Model | Board | Size | Result | Wound |
 |---|---|---|---|---|
-| **"Bruce Lee"** ([bruce-lee-model.md](topics/bruce-lee-model.md)) | 15×15 | 128×10 (~3.05M) | The single-opener champion — master idx-2; ~50 Δelo plateau; beats the ex-"champion" 96×8 **40-0** | **white 0/12 vs Rapfi** — the whole shortfall |
-| **Sound-world 9×9** ([sound-world-recipe.md](topics/sound-world-recipe.md)) | 9×9 | — | **0-0-40 H2H vs the old champ**; finisher-hybrid **95% vs heuristic** | residual white-vs-la4 softness (5/20 @ e1368) |
+| **"Bruce Lee"** ([bruce-lee-model.md](topics/bruce-lee-model.md)) | 15×15 | 128×10 (~3.05M) | The single-opener champion — master idx-2; ~50 Δelo plateau | **white 0/12 vs Rapfi** — the whole shortfall |
+| **Sound-world 9×9** ([sound-world-recipe.md](topics/sound-world-recipe.md)) | 9×9 | — | finisher-hybrid **95% vs heuristic** (18 wins, 2 draws); drew the old champ with both colors | residual white-vs-la4 softness (5/20 @ e1368) |
 
-*Sound-world caveat:* the headline **0-0-40** is an H2H vs the *old champion*
-specifically (evidence: [training-timeline §Era 6](training-timeline.md) /
-`TRAINING_WIKI.md` 2026-07-02) — not a claim of universal soundness; white-side
-vs lookahead-4 was still slightly soft (5/20) when the 9×9 chapter closed.
+*Sound-world caveat:* the old headline, **0-0-40** against the old champion, was one
+game per color repeated twenty times (2026-12-26). Both were draws. The net is no longer
+on disk, so it can't be replayed; white-side vs lookahead-4 was still slightly soft (5/20)
+when the 9×9 chapter closed.
 
-*Best-net note:* the "capacity reversal" was a yardstick artifact —
-`128×10` is the strongest trained net, `96×8` the weakest (the 2026-06-15
-reckoning, since fixed). See
-[alphazero-lessons-15x15-gomoku.md](topics/alphazero-lessons-15x15-gomoku.md)
-§8–§9.
+*Best-net note (corrected 2026-12-26):* from varied openings `128×10 e502` and `96×8 e499`
+are level, and both are ahead of `64×4 e909`. June's "40-0" between them was two games.
+See [alphazero-lessons-15x15-gomoku.md](topics/alphazero-lessons-15x15-gomoku.md)
+§2 and §8–§11.
 
 ## Headline facts (the deep pages)
 
@@ -69,8 +69,8 @@ reckoning, since fixed). See
 
 - **One-hot Rapfi distillation HARMS** — flattens the policy head, regresses the
   net even gently (#77/#86, matched control). [rapfi-idx2-distillation-mine.md](topics/rapfi-idx2-distillation-mine.md)
-- **VCT-terminus self-play** — throughput win, robustness **loss**: never learns
-  to defend, attack-only specialization (#100/#101).
+- **VCT-terminus self-play** — a throughput win whose net scores 39–45% against its
+  play-to-five control at equal epochs (#100/#101; "0 of 120" was two games a match).
   [vct-terminus-selfplay-result.md](topics/vct-terminus-selfplay-result.md)
 - **VCT-defense aux head** — a working *sensor* with no *actuator*: learns the
   representation, policy never acts on it (#103).

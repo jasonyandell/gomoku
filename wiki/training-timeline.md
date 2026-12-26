@@ -43,8 +43,8 @@ recorded — every row traces to a dated TRAINING_WIKI entry.)*
 
 | Date | Hub | Milestone |
 |---|---|---|
-| 2026-06-12 | reference | **9×9 frontier CLOSED:** v8 champion vs Rapfi (2625 elo) 43W-3L-74D/120; codebase ported to parameterized board size (15×15 ~free), SMOKE15 GO. |
-| 2026-06-15 | alphazero | **CRITICAL CORRECTION:** the 96×8 15×15 "champion" is catastrophically regressed below its own seed (40-0) despite healthy internal metrics — best net = `128×10 bigbuf eval502`. |
+| 2026-06-12 | reference | **9×9 frontier CLOSED:** v8 champion vs Rapfi (the build without its weights) 43W-3L-74D/120; codebase ported to parameterized board size (15×15 ~free), SMOKE15 GO. |
+| 2026-06-15 | alphazero | **"CRITICAL CORRECTION", itself wrong (found 2026-12-26):** "the 96×8 champion lost 40-0 to its own seed". Each 40-game match was two games; from varied openings the champion beats its seed 34 openings to 6, and `128×10 e502` and `96×8 e499` are level. |
 | 2026-06-15 | reference | **Empty-history trap:** a history-conditioned net through the stateless Gomocup BOARD protocol sandbags ~75 elo — register `incremental=1` (TURN-mode). |
 | 2026-06-16 | alphazero | 15×15 gen-stall fixed: uncapped defense-teacher VCF solve was the killer (0 games/6 min) → cap nodes/depth; **9×9 solver budgets do NOT transfer to 15×15**. |
 | 2026-06-18 | seek-vct | **First Rapfi-NNUE contact:** champion 20.8% overall (black 42%, **white 0/12 swept**) — deficit is 100% white-side. |
@@ -76,7 +76,7 @@ recorded — every row traces to a dated TRAINING_WIKI entry.)*
 | Date | Hub | Milestone |
 |---|---|---|
 | 2026-06-30 | seek-vct | **VCT-terminus self-play** (#98/#99): generator ends at first cap50 VCT (halves plies); the finisher-hybrid never hurts. |
-| 2026-06-30 | seek-vct | **#100 science A/B:** throughput win (45% of control's wall for equal elo) but **robustness LOSS** — terminus loses 0-of-120 H2H, never fires vs a real opponent → attack-only specialization. |
+| 2026-06-30 | seek-vct | **#100 science A/B:** throughput win (45% of control's wall for equal elo) and a weaker net at equal epochs: 39–45% H2H against its control over 400 games *(corrected 2026-12-26; "0 of 120" was two games a match)*. |
 | 2026-07-01 | seek-vct | **Ceiling is STRUCTURAL, not undertraining** (#101 ~2700 epochs, attractor ≈14.5); #103 aux head learns the representation but the policy never acts — **"sensor with no actuator."** |
 | 2026-07-01 | seek-vct | **Sound-world recipe** (#107, `zeed2xw5`): oracle-veto + line-planes structurally **kills the 9–10 ply attractor** (plies → high-50s); veto confirmed causally by cap-ablation. |
 | 2026-07-02 | seek-vct | **9×9 chapter CLOSES:** fix validated; 9×9 freestyle within cap50 is a fast **black win** (not a draw); product = net + oracle finisher (95% vs heuristic). |

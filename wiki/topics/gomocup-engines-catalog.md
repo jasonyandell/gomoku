@@ -130,8 +130,9 @@ Short list, in priority order (post-nix, 2026-06-16):
    `arm64-clang-NEON-DOTPROD`, last `rapfi@6e0a132` 2026-05-24) and it speaks
    Piskvork by default. **ONLINE as of 2026-06-18 (#40):** `scripts/run-rapfi`
    (installed to `~/.cache/gomocup/bin/`) runs `pbrain-rapfi --config config.toml`,
-   loading the mix9svq NNUE weights so it actually searches to its time budget —
-   the #28 "weightless + TC-blind" bug was the no-config build, now resolved.
+   loading the mix9svq NNUE weights. (#28's "weightless + TC-blind": the missing
+   weights were real; the blindness was our probe telling the engine to quit early,
+   see [external-engine-baselines.md](external-engine-baselines.md).)
    Registered in `_NATIVE_ENGINES`; default reliable anchor, no wine. Absolute
    calibration (single-thread effective strength + balanced openings) still
    pending (#35/#22). Details: [external-engine-baselines.md](external-engine-baselines.md).
