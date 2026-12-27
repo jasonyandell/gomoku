@@ -40,7 +40,7 @@ train)
   # and the net would see fewer games per epoch than July's did.
   export WANDB_MODE=offline
   "$SLOT" --threads 6 --timeout 5400 --nice 0 -- .venv/bin/python scripts/run_sweep.py \
-    --cell vctsci-terminus --foreground --epochs 1300 --resume "$SEED"
+    --cell vctsci-terminus --foreground --epochs 800 --resume "$SEED"  # 800 more: e1300
   sleep 3
   ;;
 match)
@@ -62,13 +62,21 @@ match)
     [ -f "$(ema $e)" ] || .venv/bin/python scripts/ema_weights.py "$OUT/snapshots/e$e.pt" "$(ema $e)"
   done
   T=$(ema 1100)
-  game e0500-control "$T5,sims=100" "$C5,sims=100"
-  game e1100-control "$T,sims=100" "$C5,sims=100"
-  game e1100fin-control "$T,sims=100,$F" "$C5,sims=100"
-  game e1100fin-controlfin "$T,sims=100,$F" "$C5,sims=100,$F"
-  game e1100-champion "$T,sims=100" "$CH,sims=100"
-  game e1100fin-champion "$T,sims=100,$F" "$CH,sims=100"
-  game e1100-e0500 "$T,sims=100" "$T5,sims=100"
-  for e in 0800 0900 1000 1200 1300; do game "e$e-control" "$(ema $e),sims=100" "$C5,sims=100"; done
+  # Four at a time: MCTS leaves the GPU mostly idle, and no match depends on another.
+  game e0500-control "$T5,sims=100" "$C5,sims=100" & p1=$!
+  game e1100-control "$T,sims=100" "$C5,sims=100" & p2=$!
+  game e1100fin-control "$T,sims=100,$F" "$C5,sims=100" & p3=$!
+  game e1100fin-controlfin "$T,sims=100,$F" "$C5,sims=100,$F" & p4=$!
+  for p in $p1 $p2 $p3 $p4; do wait $p; done
+  game e1100-champion "$T,sims=100" "$CH,sims=100" & p1=$!
+  game e1100fin-champion "$T,sims=100,$F" "$CH,sims=100" & p2=$!
+  game e1100-e0500 "$T,sims=100" "$T5,sims=100" & p3=$!
+  game e0800-control "$(ema 0800),sims=100" "$C5,sims=100" & p4=$!
+  for p in $p1 $p2 $p3 $p4; do wait $p; done
+  game e0900-control "$(ema 0900),sims=100" "$C5,sims=100" & p1=$!
+  game e1000-control "$(ema 1000),sims=100" "$C5,sims=100" & p2=$!
+  game e1200-control "$(ema 1200),sims=100" "$C5,sims=100" & p3=$!
+  game e1300-control "$(ema 1300),sims=100" "$C5,sims=100" & p4=$!
+  for p in $p1 $p2 $p3 $p4; do wait $p; done
   ;;
 esac
