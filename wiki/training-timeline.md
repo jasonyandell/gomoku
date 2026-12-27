@@ -43,7 +43,7 @@ recorded — every row traces to a dated TRAINING_WIKI entry.)*
 
 | Date | Hub | Milestone |
 |---|---|---|
-| 2026-06-12 | reference | **9×9 frontier CLOSED:** v8 champion vs Rapfi (the build without its weights) 43W-3L-74D/120; codebase ported to parameterized board size (15×15 ~free), SMOKE15 GO. |
+| 2026-06-12 | reference | **9×9 frontier CLOSED:** v8 champion vs Rapfi (the build without its weights; there are none for 9×9) 43W-3L-74D/120; codebase ported to parameterized board size (15×15 ~free), SMOKE15 GO. |
 | 2026-06-15 | alphazero | **"CRITICAL CORRECTION", itself wrong (found 2026-12-26):** "the 96×8 champion lost 40-0 to its own seed". Each 40-game match was two games; from varied openings the champion beats its seed 34 openings to 6, and `128×10 e502` and `96×8 e499` are level. |
 | 2026-06-15 | reference | **Empty-history trap:** a history-conditioned net through the stateless Gomocup BOARD protocol sandbags ~75 elo — register `incremental=1` (TURN-mode). |
 | 2026-06-16 | alphazero | 15×15 gen-stall fixed: uncapped defense-teacher VCF solve was the killer (0 games/6 min) → cap nodes/depth; **9×9 solver budgets do NOT transfer to 15×15**. |

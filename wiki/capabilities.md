@@ -38,7 +38,7 @@ here supersedes those. **NEW** = added in the 2026-06-25 idx-2 distillation run
 | Capability | How | Deep doc |
 |---|---|---|
 | **Reliable eval set** (net-vs-net pure-torch + pure-python `random`/`heuristic`/`lookahead:depth=N`) | `gomoku.eval_panel`, `gomoku.match` | [topics/reliable-eval-set.md](topics/reliable-eval-set.md) |
-| **Native Rapfi-NNUE anchor** (Gomocup winner, full search budget; the strength yardstick) | registered panel ruler `rapfi` | [topics/external-engine-baselines.md](topics/external-engine-baselines.md) |
+| **Native Rapfi-NNUE anchor** (Gomocup winner, full search budget; the strength yardstick; the net plays on 13×13 and up, below that Rapfi is classical) | registered panel ruler `rapfi` | [topics/external-engine-baselines.md](topics/external-engine-baselines.md) |
 | **FAST eval-gradient vs graded Rapfi** (~20 s: batched net MCTS + parallel `RapfiPool.label_states`; **think-time is the strength dial, NOT max_node**) **NEW** | `python -m gomoku.rapfimine.fast_eval --checkpoint <pt>` | [topics/rapfi-idx2-distillation-mine.md](topics/rapfi-idx2-distillation-mine.md) |
 | **idx-2 gate** (H2H of a checkpoint vs native Rapfi from one opening, white split) **NEW** | `python -m gomoku.rapfimine.eval_idx2 --checkpoint <pt>` | [topics/rapfi-idx2-distillation-mine.md](topics/rapfi-idx2-distillation-mine.md) |
 | **Δelo engine-panel derby** (calibrated relative-strength ladder across engines/nets) | derby runner | [topics/engine-panel-derby-design.md](topics/engine-panel-derby-design.md) |

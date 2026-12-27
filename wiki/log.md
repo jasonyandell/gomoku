@@ -444,3 +444,10 @@ A corrections pass over the logbook found that every net-vs-net match of 2026-06
 - **Stands:** Rapfi ran without its weights in June; the 13×13 failure; champion ≫ control > terminus.
 - **Blast radius fixed:** hubs, index, story, timeline, lineage, eval pages, two write-ups, the June night notes (banner only) and comments in `run_sweep.py`, `run-rapfi`, `panel_tournament.py`, `build_rapfi.sh`.
 - **Mechanism, not vigilance:** the match tools count different games and warn.
+
+## [2026-12-27] Rapfi has no neural net below 13×13; the 9×9 derby champion scored against it
+
+- **Canonical home:** [external-engine-baselines](topics/external-engine-baselines.md) § Below 13×13; evidence in TRAINING_WIKI 2026-12-27.
+- **Corrected:** "Rapfi-NNUE" on 9×9 in walt-on-gomoku and vct-terminus-selfplay-result. It was classical Rapfi. The 2026-10-07 entries above say NNUE and stand as written that day.
+- **Labelled:** rapfi-pool, eval-suite, reliable-eval-set, capabilities, story, timeline.
+- **Result:** the derby champion took 28.75% of 160 games from varied openings, 0 wins as white.

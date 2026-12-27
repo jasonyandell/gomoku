@@ -53,6 +53,32 @@ and delivers #40.
   timeout_turn`/`RESTART`+`BOARD`) drives it unchanged; Rapfi honors
   `timeout_turn` (used 4105ms of 5000ms). End-to-end smoke returns a legal move.
 
+### Below 13×13 there is no neural net (2026-12-27)
+
+On boards of 9 to 12, Rapfi with our `config.toml` prints `Evaluator mix9svq disabled: no
+compatible weight config found.` None of the shipped weight files covers those sizes; 13, 14
+and 15 load `mix9svqfreestyle_bsmix`. On 9×9 the engine plays on its classical pattern
+scores (`model210901.bin`) with a full search, 1–2.5 million positions in a second.
+- **So every 9×9 "Rapfi-NNUE" score in this repo is a score against classical Rapfi**, and
+  no 9×9 score can be against anything stronger from these files.
+- `config.toml` still matters there: it picks the pattern file and the search settings.
+  June's 9×9 cert ran on the engine's built-in ones. The two searched differently on 12
+  of 12 test positions (200K nodes each); which plays better was not measured.
+
+**The 9×9 derby champion against it (2026-12-27):** four cells of 40 games on the same 20
+openings of four random stones, each from both sides. No FPU reduction, tree reuse or finisher.
+
+| our sims | Rapfi per move | as black W-L-D | as white W-L-D | score |
+|---|---|---|---|---|
+| 100 | 100 ms | 3-8-9 | 0-20-0 | 19% |
+| 100 | 1000 ms | 5-4-11 | 0-18-2 | 29% |
+| 400 | 100 ms | 6-3-11 | 0-15-5 | 35% |
+| 400 | 1000 ms | 6-5-9 | 0-15-5 | 32% |
+
+**It lost, and it lost as white:** 0 wins, 68 losses, 12 draws, where Rapfi as white from the
+same openings had 20 wins, 20 losses, 40 draws. The champion had the better of no
+opening in any cell. Twenty openings are too few to rank the cells. Evidence and commands: TRAINING_WIKI 2026-12-27.
+
 ### Official tournament config (faithfulness audit, 2026-06-18)
 
 We run Rapfi as faithfully to the real Gomocup competition engine as possible

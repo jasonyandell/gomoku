@@ -82,7 +82,7 @@ moved on to 15×15 and VCT-science).
 ## Chapter 5 — 15×15 and the wound (Jun 12–19)
 
 The 9×9 frontier closed with a certificate — the v8 champion took 43W-3L-74D
-off Rapfi (without its neural weights, as we learned later) — and the codebase went board-size-parametric
+off Rapfi (without its neural weights, as we learned later; it has none for 9×9) — and the codebase went board-size-parametric
 (15×15 was nearly free on MPS; the old ceiling was dispatch-bound, not the
 Mac). Then came the project's most instructive failure, **the yardstick
 reckoning**, and it took two tries. In June we found that our Rapfi had been
