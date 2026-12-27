@@ -148,7 +148,8 @@ First attempt to cash the thesis in training:
 [VCT-terminus self-play](topics/vct-terminus-selfplay-result.md) (end every
 game at the first provable win) was a throughput *win*. It also looked like a
 robustness *loss*, 0-of-120 against the play-to-five control, until a December
-replay showed two games behind each 40; over 400 it scores 41%. Training longer
+replay showed two games behind each 40; over 400 it scores 41%, and 50% at best once it is
+given the control's training time. Training longer
 didn't lengthen its games: self-play settles into a **structural attractor**, and a supervised
 defense head learned the representation while the policy ignored it — a
 ["sensor with no actuator"](topics/vct-defense-aux-head-result.md).

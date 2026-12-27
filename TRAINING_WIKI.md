@@ -6040,3 +6040,17 @@ The median leaves out moves under 10K positions, mostly forced or already decide
 **Repeat it:** `for s in 100 400; do for m in 100 1000; do scripts/derby_champ_vs_rapfi_9x9.sh $s $m sweep_logs/derby_champ_vs_rapfi_20261227; done; done`, then `python3 scripts/recount_rapfi_match.py sweep_logs/derby_champ_vs_rapfi_20261227`, which replays every saved game with its own five-in-a-row check. Protocol committed before the first scored game (`8076b08`); a 4-game smoke test came first.
 
 **Tool changes.** `eval_vs_rapfi.py` counts different games under `--jobs` too, records both colors, and `--games-out` keeps every game. `RAPFI_LOG_DIR` makes `scripts/run-rapfi` keep the engine's own log.
+
+## 2026-12-27 — VCT-terminus at equal training time: no better than its control, 170-169-61 and 47% around it (#119)
+
+**Asked:** July's terminus net lost to its control at equal epochs (41% over 400 games) on 45% of the training time. What happens at equal time?
+
+**Clock.** From the wandb timelines `7cu4ho9w` and `cc0fy0ao`, gaps over 30 s left out: control e500 = 2,506 s, terminus e500 = 1,137 s. The missing 1,369 s are about 600 epochs at July's pace. Resumed `vctsci-terminus` from e500 with July's code (`0a39ed6`) in its own worktree; the net to score, e1100, was named before the run.
+
+**Result** (EMA, 100 sims, 200 four-stone openings, both colors, 400 different games a match): e1100 bare vs control 170-169-61, **50.1%** (black 112-56-32, white 58-113-29); with the finisher 194-153-53, 55%; both with it 174-192-34, 48%; against the champion 36-288-76, 18.5%; against its own e500, 60.5%. Neighbours vs control: e800 47%, e900 44%, e1000 49%, e1200 47%, e1300 43%; e800 to e1300 pooled 954-1118-328, 46.6%.
+
+**Reading.** Level by the bar set beforehand (45 to 55%), but e1100 is the best of its neighbours and none is ahead: at best level, more likely a few points behind. The score does not climb after e1100. Not a stronger recipe on 9×9.
+
+**Not the same as July:** the Mac was busy, so 600 epochs took 2,722 s and each saw 247 games, not 163; the replay buffer started empty (full by e601). One run a side.
+
+**Repeat it:** `scripts/vct_terminus_equal_time_9x9.sh`, whose header is the protocol. Full tables: [vct-terminus-selfplay-result.md](wiki/topics/vct-terminus-selfplay-result.md).

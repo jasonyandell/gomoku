@@ -74,11 +74,12 @@ match)
   game e1100-e0500 "$T,sims=100" "$T5,sims=100" & p3=$!
   game e0800-control "$(ema 0800),sims=100" "$C5,sims=100" & p4=$!
   for p in $p1 $p2 $p3 $p4; do wait $p; done
-  [ -f "$(ema 1300)" ] || { echo "e1300 is not trained yet: run match again later"; exit 0; }
   game e0900-control "$(ema 0900),sims=100" "$C5,sims=100" & p1=$!
   game e1000-control "$(ema 1000),sims=100" "$C5,sims=100" & p2=$!
-  game e1200-control "$(ema 1200),sims=100" "$C5,sims=100" & p3=$!
-  game e1300-control "$(ema 1300),sims=100" "$C5,sims=100" & p4=$!
-  for p in $p1 $p2 $p3 $p4; do wait $p; done
+  for p in $p1 $p2; do wait $p; done
+  [ -f "$(ema 1300)" ] || { echo "e1300 is not trained yet: run match again later"; exit 0; }
+  game e1200-control "$(ema 1200),sims=100" "$C5,sims=100" & p1=$!
+  game e1300-control "$(ema 1300),sims=100" "$C5,sims=100" & p2=$!
+  for p in $p1 $p2; do wait $p; done
   ;;
 esac
