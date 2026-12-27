@@ -58,8 +58,9 @@ match)
   }
   F=vct_finish=50
   ema() { echo "$OUT/ema-e$1.pt"; }
-  for e in 0800 0900 1000 1100 1200 1300; do
-    [ -f "$(ema $e)" ] || .venv/bin/python scripts/ema_weights.py "$OUT/snapshots/e$e.pt" "$(ema $e)"
+  for f in "$OUT"/snapshots/e????.pt; do
+    e=$(basename "$f" .pt); e=${e#e}
+    [ -f "$(ema "$e")" ] || .venv/bin/python scripts/ema_weights.py "$f" "$(ema "$e")"
   done
   T=$(ema 1100)
   # Four at a time: MCTS leaves the GPU mostly idle, and no match depends on another.
@@ -73,6 +74,7 @@ match)
   game e1100-e0500 "$T,sims=100" "$T5,sims=100" & p3=$!
   game e0800-control "$(ema 0800),sims=100" "$C5,sims=100" & p4=$!
   for p in $p1 $p2 $p3 $p4; do wait $p; done
+  [ -f "$(ema 1300)" ] || { echo "e1300 is not trained yet: run match again later"; exit 0; }
   game e0900-control "$(ema 0900),sims=100" "$C5,sims=100" & p1=$!
   game e1000-control "$(ema 1000),sims=100" "$C5,sims=100" & p2=$!
   game e1200-control "$(ema 1200),sims=100" "$C5,sims=100" & p3=$!
