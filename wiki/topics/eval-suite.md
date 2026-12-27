@@ -70,7 +70,8 @@ uv run gomoku-arena "model:checkpoint=$CKPT,sims=100" vs rapfi@50ms \
     --n-games 40 --device mps --json
 ```
 
-Native arm64 Rapfi-NNUE (mix9svq weights, single-thread) — the first honest
+Native arm64 Rapfi-NNUE (mix9svq weights, single-thread; **13×13 and up only, on 9×9 it
+plays on classical pattern scores**, [why](external-engine-baselines.md)) — the first honest
 strength reference past the ~1700 ladder ceiling (#40/#28). The arena spins a
 warm `RapfiPool` and fans engine moves across it (`--engine-pool-size`, default
 8). Rapfi must be a real NNUE build — the stock classical config is weightless and

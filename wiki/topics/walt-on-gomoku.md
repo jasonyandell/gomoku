@@ -70,7 +70,8 @@ Bets (`BETS_sense.md`):
 
 texas-42 walt (level-k best response over sampled hidden deals, played from trick 1) was moved
 onto perfect-information 9×9 freestyle, with the GPU mega-VCT oracle as its exact terminal.
-- **Against Rapfi-NNUE** (50 ms and 1 s, about 20 games per arm), walt ties MCTS using the same
+- **Against Rapfi** (50 ms and 1 s, about 20 games per arm; first written "Rapfi-NNUE", but on 9×9
+  it has no net, [2026-12-27](external-engine-baselines.md)), walt ties MCTS using the same
   champion net.
 - **Against weaker opponents it looks great:**
   - 10-0 and 9-1 vs its own field model;

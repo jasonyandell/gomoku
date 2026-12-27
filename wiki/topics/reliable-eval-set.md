@@ -45,7 +45,7 @@ The default `panel_tournament.py` field is therefore: **our nets (via the
 engine** in `_NATIVE_ENGINES`. Zero wine.
 
 **`_NATIVE_ENGINES` is no longer empty (2026-06-18, #40):** native arm64
-**Rapfi-NNUE** (`run-rapfi` → `pbrain-rapfi --config config.toml`) is now a
+**Rapfi-NNUE** (NNUE from 13×13 up; `run-rapfi` → `pbrain-rapfi --config config.toml`) is now a
 default reliable anchor — the first honest strength reference past the ~1700
 ladder ceiling. It loads the mix9svq NNUE weights and searches to its full time
 budget (#28's missing weights are fixed; its "under-search" was our own probe), runs

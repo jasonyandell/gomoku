@@ -6014,3 +6014,29 @@ Closing the input without `END` does no harm (1.19 million positions in 1,971 of
 **What changed in the code.** `MatchResult.different_games` counts games that differ in opening, colors or any move. `gomoku-match`, `gomoku-arena` (text and `--json`), `eval_worker` and `eval_vs_rapfi.py` show it, and match and arena print a warning when most games were repeats. `vctsci_finisher_eval.py` varies its openings (`--random-opening-moves`, default 4). `tests/test_different_games.py`.
 
 **To repeat one:** `GOMOKU_BOARD_SIZE=15 uv run gomoku-arena "model:checkpoint=sweep_runs/g15_champion_96x8_e499.pt,sims=100" vs "model:checkpoint=sweep_runs/g15_96x8_seed.pt,sims=100" --n-games 200 --random-opening-moves 4 --json`. The replay scripts and raw results are in the logbook repo under `evidence/gomoku_two_games/`.
+
+## 2026-12-27 — The 9×9 derby champion against Rapfi from varied openings: 28.75%, and no win as white
+
+**Asked:** the best 9×9 net still on this Mac (`sweep_runs/derby_champ/_peaks/champ/peak.pt`, 64×4, epoch 4794, raw `model_state_dict`) against Rapfi "with its weights".
+
+**The question had a hole in it.** Rapfi has no neural weights for 9×9. With our `config.toml` it prints `Evaluator mix9svq disabled: no compatible weight config found.` on sizes 9 to 12 and loads `mix9svqfreestyle_bsmix.bin.lz4` from 13 up. On 9×9 it searches with classical pattern scores from `model210901.bin`. All 20 engine processes of this match logged that line, and none loaded a net.
+
+**Match.** 20 openings of four random stones (seed 20261227), each played from both sides, in each of four cells: 40 games a cell, 40 different; 148 different among all 160, because the cells share openings. CPU, `c_puct` 1.5, no FPU reduction, tree reuse, proven-win propagation or finisher.
+
+| our sims | Rapfi per move | black W-L-D | white W-L-D | score | openings better–worse–level | Rapfi, median positions a move |
+|---|---|---|---|---|---|---|
+| 100 | 100 ms | 3-8-9 | 0-20-0 | 19% | 0–17–3 | 160K |
+| 100 | 1000 ms | 5-4-11 | 0-18-2 | 29% | 0–15–5 | 2.4M |
+| 400 | 100 ms | 6-3-11 | 0-15-5 | 35% | 0–10–10 | 183K |
+| 400 | 1000 ms | 6-5-9 | 0-15-5 | 32% | 0–9–11 | 2.1M |
+
+The median leaves out moves under 10K positions, mostly forced or already decided. The Mac was busy (load 30–90), so Rapfi's clock bought fewer positions than on an idle one.
+
+**Reading.**
+- Black 20-20-40, white 0-68-12. From the same openings Rapfi as white went 20-20-40, so the openings favour black but white can hold most of them. This is the white-side gap again, on 9×9.
+- The order of the cells is not a finding: 20 openings, and a slower Rapfi "did worse" against 100 sims.
+- June's 43-3-74 for the v8 champion is another net, from the empty board, with other search settings (400 sims, FPU 0.45, tree reuse, proven wins) and Rapfi's built-in settings. Do not subtract the two.
+
+**Repeat it:** `for s in 100 400; do for m in 100 1000; do scripts/derby_champ_vs_rapfi_9x9.sh $s $m sweep_logs/derby_champ_vs_rapfi_20261227; done; done`, then `python3 scripts/recount_rapfi_match.py sweep_logs/derby_champ_vs_rapfi_20261227`, which replays every saved game with its own five-in-a-row check. Protocol committed before the first scored game (`8076b08`); a 4-game smoke test came first.
+
+**Tool changes.** `eval_vs_rapfi.py` counts different games under `--jobs` too, records both colors, and `--games-out` keeps every game. `RAPFI_LOG_DIR` makes `scripts/run-rapfi` keep the engine's own log.

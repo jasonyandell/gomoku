@@ -31,6 +31,7 @@ Example:
 from __future__ import annotations
 
 import argparse
+import dataclasses
 import json
 import os
 import shlex
@@ -143,6 +144,17 @@ def append_jsonl(out: str, rec: dict) -> None:
         f.write(json.dumps(rec) + "\n")
 
 
+def append_games(out: str, rec: dict, games) -> None:
+    """Append every game of one record, one JSON line each, so a score can be recounted."""
+    os.makedirs(os.path.dirname(os.path.abspath(out)) or ".", exist_ok=True)
+    with open(out, "a") as f:
+        for g in games:
+            f.write(json.dumps({
+                "engine": rec["engine"], "model_sims": rec["model_sims"],
+                "checkpoint": rec["checkpoint"], **dataclasses.asdict(g),
+            }) + "\n")
+
+
 def run_rapfi_eval(
     *,
     checkpoint: str,
@@ -159,6 +171,7 @@ def run_rapfi_eval(
     proven_prop: bool = False,
     random_opening_moves: int = 0,
     out: str | None = None,
+    games_out: str | None = None,
     extra_fields: dict | None = None,
     print_progress: bool = True,
 ) -> list[dict]:
@@ -258,7 +271,13 @@ def run_rapfi_eval(
             draws=res.draws,
             win_rate=res.win_rate,
             wall_secs=dt,
-            extra_fields={**(extra_fields or {}), "different_games": res.different_games},
+            extra_fields={
+                **(extra_fields or {}),
+                "different_games": res.different_games,
+                "random_opening_moves": random_opening_moves, "seed": seed,
+                "black": [res.black_w, res.black_l, res.black_d],
+                "white": [res.white_w, res.white_l, res.white_d],
+            },
         )
         records.append(rec)
         if print_progress:
@@ -269,6 +288,8 @@ def run_rapfi_eval(
             )
         if out:
             append_jsonl(out, rec)
+        if games_out:
+            append_games(games_out, rec, res.games)
 
     return records
 
@@ -339,13 +360,14 @@ def _worker_play(task: dict) -> dict:
         "wins": res.wins, "losses": res.losses, "draws": res.draws,
         "black": [res.black_w, res.black_l, res.black_d],
         "white": [res.white_w, res.white_l, res.white_d],
+        "games": res.games,
     }
 
 
 def run_rapfi_eval_parallel(
     *, checkpoint, rapfi, timeouts, sims=100, c_puct=1.5, n_games=20, seed=0,
     rule=0, size=9, fpu_reduction_c=0.0, reuse_tree=False, proven_prop=False,
-    random_opening_moves=0, jobs=4, out=None, extra_fields=None,
+    random_opening_moves=0, jobs=4, out=None, games_out=None, extra_fields=None,
     print_progress=True,
 ) -> list[dict]:
     """Parallel sibling of ``run_rapfi_eval``: same JSONL schema, sharded across
@@ -389,10 +411,11 @@ def run_rapfi_eval_parallel(
         for r in pool.imap_unordered(_worker_play, tasks):
             a = agg.setdefault(r["timeout_ms"], {
                 "n_games": 0, "wins": 0, "losses": 0, "draws": 0,
-                "black": [0, 0, 0], "white": [0, 0, 0],
+                "black": [0, 0, 0], "white": [0, 0, 0], "games": [],
             })
             a["n_games"] += r["n_games"]; a["wins"] += r["wins"]
             a["losses"] += r["losses"]; a["draws"] += r["draws"]
+            a["games"].extend(r["games"])
             for i in range(3):
                 a["black"][i] += r["black"][i]; a["white"][i] += r["white"][i]
     batch_wall = time.time() - t0
@@ -405,7 +428,10 @@ def run_rapfi_eval_parallel(
             continue
         wr = (a["wins"] + 0.5 * a["draws"]) / max(a["n_games"], 1)
         ef = dict(extra_fields or {})
-        ef.update({"black": a["black"], "white": a["white"], "jobs": jobs,
+        different = len(set(a["games"]))
+        ef.update({"different_games": different,
+                   "random_opening_moves": random_opening_moves, "seed": seed,
+                   "black": a["black"], "white": a["white"], "jobs": jobs,
                    "parallel": True, "batch_wall_secs": round(batch_wall, 2)})
         rec = make_eval_record(
             checkpoint=checkpoint, sims=sims, c_puct=c_puct,
@@ -420,11 +446,13 @@ def run_rapfi_eval_parallel(
             bw = a["white"]
             print(
                 f"rapfi{t}: {a['wins']}W-{a['losses']}L-{a['draws']}D / "
-                f"{a['n_games']} games  win_rate={wr:.2%}  "
+                f"{a['n_games']} games, {different} different  win_rate={wr:.2%}  "
                 f"| white {bw[0]}-{bw[1]}-{bw[2]} black {a['black'][0]}-{a['black'][1]}-{a['black'][2]}"
             )
         if out:
             append_jsonl(out, rec)
+        if games_out:
+            append_games(games_out, rec, a["games"])
     if print_progress:
         print(f"[parallel] {len(tasks)} shards over {jobs} workers in {batch_wall:.1f}s")
     return records
@@ -455,6 +483,8 @@ def main() -> None:
     ap.add_argument("--proven-prop", action="store_true",
                     help="Proven win/loss propagation (derby-b3n eval lever).")
     ap.add_argument("--out", default=None, help="JSONL output path (append).")
+    ap.add_argument("--games-out", default=None,
+                    help="JSONL path (append) for every game: colors, opening stones, moves, outcome.")
     ap.add_argument(
         "--jobs", type=int, default=1, metavar="J",
         help=(
@@ -490,6 +520,7 @@ def main() -> None:
         proven_prop=args.proven_prop,
         random_opening_moves=args.random_opening_moves,
         out=args.out,
+        games_out=args.games_out,
     )
     if args.jobs > 1:
         kwargs["jobs"] = args.jobs

@@ -117,6 +117,13 @@ keep this guarantee (see [eval-teacher-sensei.md](eval-teacher-sensei.md)).
   warnings at the top of [eval-teacher-sensei.md](eval-teacher-sensei.md) before
   running a teacher.
 
+## Below 13×13 it plays without the net
+
+The mix9svq weights start at 13×13. On 9 to 12 Rapfi says `mix9svq disabled` and plays on its
+classical pattern scores with a full search. Say "Rapfi (classical)" for 9×9 scores
+([external-engine-baselines.md](external-engine-baselines.md), 2026-12-27). To see which
+evaluator ran, set `RAPFI_LOG_DIR` for `scripts/run-rapfi`; it keeps all the engine says.
+
 ## The strength dial: think-time, NOT node budget
 
 The single strength knob for Rapfi-as-yardstick is **think-time** (`timeout_ms`),

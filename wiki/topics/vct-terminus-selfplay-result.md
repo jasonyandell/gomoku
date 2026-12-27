@@ -120,9 +120,11 @@ column is what its 40 games amounted to: one result per color.
 
 ## Rapfi coda (for giggles)
 
-`champion+finisher vs Rapfi@50ms` (native mix9svq NNUE, 9×9, `run-rapfi`): **0W-0L-20D — 20 straight
+`champion+finisher vs Rapfi@50ms` (9×9, `run-rapfi`; classical, since the NNUE starts at 13×13): **0W-0L-20D — 20 straight
 draws**, from an empty board; how many of the 20 were different games was not recorded. The champion can't
 break through and never loses. On a 9×9 board sound defense walls the game off: it's drawish at this level.
+From 20 varied openings another 9×9 net, the derby champion without a finisher, scored 0 wins, 68 losses
+and 12 draws as white ([2026-12-27](external-engine-baselines.md)), so do not read "never loses" beyond the empty board.
 
 ## Verdict for idea-pile #11
 
