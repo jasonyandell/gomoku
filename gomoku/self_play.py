@@ -240,6 +240,53 @@ def configure_attacker_preserve(enabled: bool | None = None) -> None:
         _ATTACKER_PRESERVE_ENABLED = bool(enabled)
 
 
+# --- Tail subsampling (issue #116, rails-v0 hopeless-tail buffer-tilt cure) ----
+# Once the mover has a CLEAN proven VCT the game is DECIDED; the remaining plies
+# are a low-entropy forced-win tail — the attacker's one-hot closing moves plus
+# the defender's hopeless flails. On a side-favored opening (e.g. 15x15 idx-2,
+# black-tilted) that tail comes to DOMINATE the replay buffer, which both
+# (a) poisons the value head toward certainty (loss/value collapses <0.08) and
+# (b) starves the losing side of LEARNABLE (still-contested) positions — the
+# rails-v0 flip mode (TRAINING_WIKI 2026-07-03). Cure: subsample the tail — keep
+# each recorded at/after-decision ply with probability _TAIL_SUBSAMPLE_KEEP;
+# ALWAYS keep every pre-decision (contested) ply. The "decided" signal is reused
+# from the attacker-preserve solve (no extra solve), so this only bites when
+# --attacker-preserve is on. 1.0 (default) = keep everything = byte-identical
+# self-play (the subsample path draws NO rng and drops NO example).
+_TAIL_SUBSAMPLE_KEEP = 1.0
+
+
+def configure_tail_subsample(keep_frac: float | None = None) -> None:
+    """Set the tail-subsample keep fraction (process-wide). None leaves it
+    unchanged. keep_frac=1.0 (default) is byte-identical self-play — no rng draw,
+    no example dropped. Clamped-validated to [0, 1]. See _TAIL_SUBSAMPLE_KEEP."""
+    global _TAIL_SUBSAMPLE_KEEP
+    if keep_frac is not None:
+        kf = float(keep_frac)
+        if not (0.0 <= kf <= 1.0):
+            raise ValueError(
+                f"tail-subsample keep_frac must be in [0, 1], got {kf}")
+        _TAIL_SUBSAMPLE_KEEP = kf
+
+
+def _tail_keep_mask(n_plies, tail_start, keep_frac, rng):
+    """Which of a game's `n_plies` RECORDED plies to KEEP, as a list[bool].
+
+    Plies [0, tail_start) are the contested pre-decision game — ALWAYS kept.
+    Plies [tail_start, n_plies) are the decided forced-win tail — each kept
+    independently with probability `keep_frac` (drawn from `rng`, reproducible).
+    `tail_start is None` (the mover never had a proven win this game) or
+    `keep_frac >= 1.0` keeps everything and draws NO rng — the byte-identical
+    default path. Pure/deterministic-given-rng: the unit-test surface."""
+    keep = [True] * n_plies
+    if keep_frac >= 1.0 or tail_start is None:
+        return keep
+    for i in range(int(tail_start), n_plies):
+        if float(rng.random()) >= keep_frac:
+            keep[i] = False
+    return keep
+
+
 def _preserve_solver():
     """Lazy-import the BASE mega VCT solver for the attacker-preserve
     complete-mode solve. Deliberately NOT the lanes-wrapped `_load_mega_solver`
@@ -2777,6 +2824,11 @@ def _generate_games_native(
     # legacy lockstep path every active game shares the same value; continuous
     # refill (below) is what desynchronizes them.
     ply_of: list[int] = []
+    # Tail-subsample bookkeeping (issue #116): tail_starts[g_idx] = index, within
+    # the RECORDED trajectory, of the first ply at which the mover had a clean
+    # proven VCT (the game became decided). Absent => never decided => whole game
+    # kept. Only ever written when _TAIL_SUBSAMPLE_KEEP < 1.0 (byte-identical off).
+    tail_starts: dict[int, int] = {}
     n_archive = 0 if archive is None else int(archive["planes"].shape[0])
 
     def _seed_game() -> int:
@@ -2850,7 +2902,16 @@ def _generate_games_native(
             vct_teacher=vct_teacher, defense_teacher=defense_teacher,
             profile=profile)
         vmaps = vct_maps[g_idx] if record_vct else None
+        # Tail-subsample (issue #116): drop a fraction of the decided forced-win
+        # tail so it can't dominate the buffer. keep[ply_idx] is False only for
+        # subsampled at/after-decision plies; pre-decision plies are always kept.
+        # When the knob is off (_TAIL_SUBSAMPLE_KEEP>=1.0) this draws no rng and
+        # keeps every ply => byte-identical to the pre-knob path.
+        keep = _tail_keep_mask(
+            len(traj), tail_starts.get(g_idx), _TAIL_SUBSAMPLE_KEEP, rng)
         for ply_idx, (planes, _pi_orig, side) in enumerate(traj):
+            if not keep[ply_idx]:
+                continue
             pi, z = finalized[ply_idx]
             ply_at_capture = n_initial + ply_idx
             aux_pi = _aux_target_for(traj, ply_idx, side) if record_aux else None
@@ -3054,11 +3115,13 @@ def _generate_games_native(
                 # touches it — the preserve set is a strict subset of the
                 # non-blunder set) and BEFORE pi is recorded or sampled — the
                 # same one masking point, both consumers.
+                preserve_hit = False  # this ply: mover has a clean proven VCT
                 if _ATTACKER_PRESERVE_ENABLED:
                     pmaps = oracle_box.get("preserve")
                     if pmaps is not None:
                         pmask = pmaps[slot_of[g_idx]]
                         if pmask is not None and pmask.any():
+                            preserve_hit = True
                             with _profile_timer(profile, "attacker_preserve_mask_s"):
                                 pi = _preserve_policy(pi, pmask)
                                 _profile_add(profile, "attacker_preserve_masked", 1.0)
@@ -3095,6 +3158,13 @@ def _generate_games_native(
                         if record_vct:
                             # Keep vct_maps in lockstep with the recorded traj.
                             vct_maps[g_idx].append(pending_vct.get(g_idx))
+                        # Tail-subsample (issue #116): mark the first recorded
+                        # ply at which this game became decided (mover has a
+                        # clean proven VCT). Only tracked when the knob is on;
+                        # off => dict stays empty => byte-identical.
+                        if (_TAIL_SUBSAMPLE_KEEP < 1.0 and preserve_hit
+                                and g_idx not in tail_starts):
+                            tail_starts[g_idx] = len(trajectories[g_idx]) - 1
 
                 with _profile_timer(profile, "sample_action_s"):
                     # Search-contempt (Derby 'x-search-contempt', bead derby-qoq):

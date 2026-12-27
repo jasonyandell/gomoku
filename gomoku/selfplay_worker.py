@@ -65,6 +65,7 @@ from gomoku.self_play import (
     configure_search_contempt,
     configure_vcf_teacher,
     configure_attacker_preserve,
+    configure_tail_subsample,
     configure_oracle_overlap,
     configure_oracle_precheck,
     configure_oracle_veto,
@@ -257,6 +258,17 @@ def parse_args() -> argparse.Namespace:
                         "pair with the veto and NO --vct-terminus for the "
                         "play-on 'rails' recipe. Native (non-Gumbel) path only. "
                         "Default OFF = byte-identical self-play.")
+    p.add_argument("--tail-subsample", type=float, default=1.0, metavar="KEEP",
+                   help="Tail-subsample keep fraction (issue #116, rails-v0 "
+                        "hopeless-tail cure). After the mover has a clean proven "
+                        "VCT the game is DECIDED; keep each remaining recorded ply "
+                        "with probability KEEP (always keep every pre-decision, "
+                        "still-contested ply). Stops the low-entropy forced-win "
+                        "tail from dominating the buffer (value-poisoning + "
+                        "losing-side starvation). Reuses the --attacker-preserve "
+                        "solve for the decided signal, so it REQUIRES "
+                        "--attacker-preserve. 1.0 (default) = OFF = byte-identical "
+                        "self-play (no rng draw, no example dropped). Native path.")
     p.add_argument("--oracle-veto-max-cands", type=int, default=0,
                    help="Staged-escalation breadth cap for the --oracle-veto "
                         "escape-solve (big-board lever). 0 (default) = FULL "
@@ -1057,6 +1069,15 @@ def main() -> None:
     # off never imports MLX). When on, restricts the recorded+played policy to
     # the winmask on positions with a clean proven VCT — the net learns to CLOSE.
     configure_attacker_preserve(enabled=args.attacker_preserve)
+    # Tail-subsample (issue #116): no-op unless --tail-subsample < 1.0. The
+    # decided-tail signal is the attacker-preserve solve, so it REQUIRES
+    # --attacker-preserve (fail loudly rather than silently no-op).
+    if args.tail_subsample < 1.0 and not args.attacker_preserve:
+        raise SystemExit(
+            "--tail-subsample < 1.0 requires --attacker-preserve (the decided-"
+            "tail signal comes from its VCT solve); got "
+            f"--tail-subsample {args.tail_subsample} without --attacker-preserve")
+    configure_tail_subsample(keep_frac=args.tail_subsample)
     # Oracle/search overlap (perf): run the per-ply mega-solve concurrently
     # with the MPS search wave. Default OFF = byte-identical serial order.
     configure_oracle_overlap(enabled=args.oracle_overlap)
