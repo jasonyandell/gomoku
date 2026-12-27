@@ -24,6 +24,16 @@ from gomoku.mcts import Evaluator, MCTSGame, policy_from_visits, run_batched_mct
 Picker = Callable[[GameState, np.random.Generator], int]
 
 
+@dataclass(frozen=True)
+class GameRecord:
+    """One finished game. Two games are the same game iff their records are equal."""
+    model_is_black: bool  # "model" is player A
+    black: tuple[int, ...]  # black's stones at the start, as action indexes
+    white: tuple[int, ...]
+    moves: tuple[int, ...]  # the moves the two players chose, in order
+    outcome: str  # win / loss / draw for player A
+
+
 @dataclass
 class MatchResult:
     n_games: int
@@ -47,6 +57,9 @@ class MatchResult:
     # always plays its most-visited move, so two nets from an empty board play
     # one game per color however large n_games is: 40-0 can be 2-0.
     different_games: int = 0
+    # Every game in full, for callers that write them down or count different
+    # games across several matches. Only `play_match_pickers` fills it.
+    games: tuple[GameRecord, ...] = ()
 
     @property
     def repeat_warning(self) -> str | None:
@@ -506,8 +519,7 @@ def play_match_pickers(
     from gomoku.self_play import _random_opening_state  # local to avoid heavy top-level dep
 
     rng = np.random.default_rng(seed)
-    outcomes: list[tuple[bool, str]] = []
-    played: set[tuple] = set()
+    games: list[GameRecord] = []
     # Pre-generate one opening state per game-pair so both games in a pair
     # share the same starting position before the pickers take over.
     opening_states: list[GameState] = []
@@ -546,7 +558,11 @@ def play_match_pickers(
             ply = 0
 
         winner_side: int | None = None
-        start = (a_is_black, state.board.tobytes())
+        # board[0] is the side to move: black on an even ply.
+        mover, other = (
+            tuple(int(i) for i in np.flatnonzero(plane)) for plane in state.board
+        )
+        black, white = (mover, other) if ply % 2 == 0 else (other, mover)
         moves: list[int] = []
         while True:
             picker = picker_a if a_to_move else picker_b
@@ -561,15 +577,19 @@ def play_match_pickers(
                 break
             a_to_move = not a_to_move
             ply += 1
-        played.add((start, tuple(moves)))
-
         if winner_side is None:
-            outcomes.append((a_is_black, "draw"))
+            outcome = "draw"
         else:
             a_side = 0 if a_is_black else 1
-            outcomes.append((a_is_black, "win" if winner_side == a_side else "loss"))
+            outcome = "win" if winner_side == a_side else "loss"
+        games.append(GameRecord(a_is_black, black, white, tuple(moves), outcome))
 
-    return _match_result_from_outcomes(outcomes, n_games, different_games=len(played))
+    result = _match_result_from_outcomes(
+        [(g.model_is_black, g.outcome) for g in games], n_games,
+        different_games=len(set(games)),
+    )
+    result.games = tuple(games)
+    return result
 
 
 # ---------------- Multi-process parallel match ----------------

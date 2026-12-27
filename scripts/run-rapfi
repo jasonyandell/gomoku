@@ -13,7 +13,9 @@
 # (it does use its time; #28 said otherwise because our probe sent END while the
 # engine was thinking). WITH the config it loads the mix9svq NNUE weights
 # (depth ~32 / ~2M nodes in a 5 s turn), single-threaded
-# (default_thread_num = 1, Gomocup-legal). Rapfi resolves the weight files
+# (default_thread_num = 1, Gomocup-legal). That net only exists for boards of 13
+# and up: on 9 to 12 Rapfi says "mix9svq disabled" and plays on its classical
+# pattern scores (model210901.bin). Rapfi resolves the weight files
 # relative to the CONFIG FILE's directory, so an absolute --config path is
 # self-contained — no cwd assumptions.
 #
@@ -25,4 +27,10 @@ BIN="$RAPFI_DIR/pbrain-rapfi"
 CFG="$RAPFI_DIR/config.toml"
 [ -x "$BIN" ] || { echo "ERROR run-rapfi: missing pbrain-rapfi at $BIN (run engines/rapfi/build_rapfi.sh)"; exit 9; }
 [ -f "$CFG" ] || { echo "ERROR run-rapfi: missing config.toml at $CFG (NNUE config; engine would run weightless)"; exit 9; }
+# RAPFI_LOG_DIR=dir keeps everything the engine says, one file per process: which
+# weights it loaded, and the nodes and time behind each move.
+if [ -n "$RAPFI_LOG_DIR" ]; then
+  mkdir -p "$RAPFI_LOG_DIR" && "$BIN" --config "$CFG" gomocup "$@" | tee "$RAPFI_LOG_DIR/rapfi-$$.log"
+  exit
+fi
 exec "$BIN" --config "$CFG" gomocup "$@"
