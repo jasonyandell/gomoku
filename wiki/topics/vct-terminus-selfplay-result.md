@@ -1,13 +1,15 @@
 # VCT-terminus self-play — the 9×9 A/B result (#100)
 
-> **Status: HISTORICAL — RESULT** *(2026-06-30; head-to-head replayed and corrected 2026-12-26)*:
-> **VCT-terminus self-play is a THROUGHPUT WIN, and at equal epochs the net it makes is somewhat
-> weaker than its control.**
+> **Status: HISTORICAL — RESULT** *(2026-06-30; head-to-head replayed and corrected 2026-12-26;
+> equal training time played 2026-12-27)*:
+> **VCT-terminus self-play trains faster per epoch, but at equal training time the net it makes is no
+> better than its control.** The net fixed in advance scores 170-169-61 (50.1% of 400 games), level by
+> the bar set beforehand; the six nets around it average 47%, so slightly behind is the likelier truth.
 > A net trained to end each self-play game at the first cap50 VCT (idea-pile #11, built #98/#99)
 > reaches the **same fixed-baseline strength** as a play-to-five control at **~45% of the
 > wall-clock**. Head to head, from 200 random openings, it scores **41%** against that control
-> (45% with the finisher) and **13%** against the frozen champion. A match at equal wall-clock was
-> never played.
+> (45% with the finisher) and **13%** against the frozen champion. Those are equal-epoch scores;
+> [equal time](#at-equal-training-time-119-2026-12-27) is below.
 >
 > **What was wrong.** Until 2026-12-26 this page said "0 wins in 120 games" against the control,
 > "0–40" against the champion, and "the finisher never fires". Those matches paired two
@@ -108,15 +110,60 @@ column is what its 40 games amounted to: one result per color.
   drawn from the nets' own preferences (6 openings to 12 won from both sides). Most of the gap comes
   from openings unlike its training games.
 
-## What it means (rewritten 2026-12-26)
+## At equal training time (#119, 2026-12-27)
+
+**The clock.** July's wandb timelines, restarts left out (epoch gaps over 30 s): the control's 500
+epochs took **2,506 s**, the terminus's took **1,137 s**. The missing 1,369 s are about 600 epochs at
+July's 2.3 s an epoch, so the terminus net was resumed from e500 to **e1100**. Net, score and
+thresholds were fixed before the first new epoch (`scripts/vct_terminus_equal_time_9x9.sh`):
+55% or more a win, 45% or less a loss, between them level.
+
+**The matches.** EMA weights, 100 sims, 200 openings of four random stones, both colors, seed 0.
+400 games each, 400 different. The e500 replay came out 147-221-32 again, to the game.
+
+| matchup | w-l-d | score | as black | as white |
+|---|---|---|---|---|
+| terminus **e1100** vs control e500 (the primary score) | 170-169-61 | **50.1%** | 112-56-32 | 58-113-29 |
+| e1100+finisher vs control | 194-153-53 | 55% | 125-46-29 | 69-107-24 |
+| e1100+finisher vs control+finisher | 174-192-34 | 48% | 120-61-19 | 54-131-15 |
+| e1100 vs champion | 36-288-76 | 18.5% | 29-118-53 | 7-170-23 |
+| e1100+finisher vs champion | 44-281-75 | 20% | 33-115-52 | 11-166-23 |
+| e1100 vs terminus e500 | 232-148-20 | 60.5% | 143-43-14 | 89-105-6 |
+
+**How much hangs on the clock.** The same match for the nets around e1100:
+
+| terminus epoch | 500 | 800 | 900 | 1000 | **1100** | 1200 | 1300 |
+|---|---|---|---|---|---|---|---|
+| score vs control | 41% | 47% | 44% | 49% | **50%** | 47% | 43% |
+
+So e1100 is the best of the six, by luck or not. From e800 to e1300 together it is 954-1118-328, **46.6%** of
+2,400 games on the same 200 openings, and no net is ahead. The curve does not climb either: e1300 scores
+about what e500 did. More epochs were not going to turn this around.
+
+**Three things that were not July.**
+- *Slower seconds.* The Mac was busy (load 20 to 100), and the 600 epochs took 2,722 s. Counted in
+  that day's seconds, 1,369 s ends at e854, where the nets score 44 to 47%. The control never ran on
+  the busy Mac, so parity is counted in July's seconds.
+- *More games per epoch.* The slowed trainer gave the workers time for 247 games an epoch against
+  July's 163. e1100 has seen 229,424 games; July's pace would have given about 179,000 (the control
+  had 312,208 at e500). That favors the terminus net, if anything.
+- *An empty buffer.* July's replay buffer is gone, so e501 started with none. It was full again by
+  e601.
+
+One training run a side: the interval of about 5 points covers the games, not another seed.
+
+## What it means (rewritten 2026-12-26, equal time added 2026-12-27)
 
 - **Both predictions were too bold.** Jason expected terminus+finisher to crush the control and
   Claude leaned the same way. It scores 45%, on less than half the training time.
 - **The weak side is White.** As Black the terminus net is ahead of the control, as White it is far
   behind. That fits July's explanation (a net whose games all end at the first forced win sees
   little defense), and nobody has tested the cause.
-- **The match that would settle idea #11 was never played:** equal wall-clock. At the same 500
-  epochs the terminus net had ~45% of the control's time.
+- **Equal time narrows the gap and does not turn it.** The extra epochs bring the net to level at best
+  (e1100), about 47% on average, and it does not keep climbing. As a way to a stronger 9×9 net in the same time, idea #11
+  gives nothing we can measure.
+- **White is still the weak side.** At e1100 it scores 36% against the control (28% at e500);
+  black scores 64% (54%).
 
 ## Rapfi coda (for giggles)
 
@@ -130,8 +177,9 @@ and 12 draws as white ([2026-12-27](external-engine-baselines.md)), so do not re
 
 - **CONFIRMED:** the throughput/efficiency claim — equal fixed-baseline strength at ~½ the wall-clock,
   exact terminal values, ~half the plies.
-- **OPEN (July said "refuted"): whether it trains a strong player.** At equal epochs it trails its control
-  by 5 to 11 points in 100. At equal wall-clock nobody has looked.
+- **SETTLED at this size (July said "refuted"): in the same time it does not train a stronger
+  player than the control.** At equal epochs it trails by 5 to 11 points in 100; at equal time it is level at
+  best (50% bare, 48% when both have the finisher; neighbours average 47%). One seed a side.
 - **NOT killed:** the seek-VCT *objective* ("reach a VCT") is intact; the weak side is **defense**, as White.
   Untested fixes: keep recording moves past the terminus for the *losing* side (defense data);
   mix terminus + full games; a curriculum that lengthens the terminus over training. Natural next probe is
@@ -224,6 +272,10 @@ will teach defense.
   `seq 0 20 | xargs -P N ...` (wall-clock; MCTS is single-core-bound so a lone process leaves the GPU idle).
 - Rapfi: `model:checkpoint=<champ>,vct_finish=50 vs external:cmd=run-rapfi,timeout_ms=50,size=9`
   (`GOMOKU_REPO=~/code/gomoku` so the wrapper finds `engines/rapfi/pbrain-rapfi`).
+- Equal time: `scripts/vct_terminus_equal_time_9x9.sh` (`train`, then `match`; its header is the
+  protocol). Training ran from a worktree at `0a39ed6`, the code of July's nets. Scores and training
+  log: `evidence/gomoku_equal_time/` in the logbook repo. The net:
+  `sweep_runs/vctsci-terminus-e1100/checkpoints/` (`epoch1100.pt`, and `worker_weights.pt`, its EMA).
 - Checkpoints (worktree artifacts): `sweep_runs/vctsci-{terminus,control}/checkpoints/worker_weights.pt`
   (EMA @ e500).
 

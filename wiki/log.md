@@ -451,3 +451,10 @@ A corrections pass over the logbook found that every net-vs-net match of 2026-06
 - **Corrected:** "Rapfi-NNUE" on 9×9 in walt-on-gomoku and vct-terminus-selfplay-result. It was classical Rapfi. The 2026-10-07 entries above say NNUE and stand as written that day.
 - **Labelled:** rapfi-pool, eval-suite, reliable-eval-set, capabilities, story, timeline.
 - **Result:** the derby champion took 28.75% of 160 games from varied openings, 0 wins as white.
+
+## [2026-12-27] VCT-terminus played at equal training time: no better than its control
+
+#119. New section in [vct-terminus-selfplay-result.md](topics/vct-terminus-selfplay-result.md); its status
+line and verdict, [story.md](story.md) chapter 8 and [idea-pile.md](topics/idea-pile.md) #11 now carry the
+equal-time score (170-169-61; the nets around it average 47%). Dated entry in `TRAINING_WIKI.md`. New: `scripts/vct_terminus_equal_time_9x9.sh`,
+`scripts/ema_weights.py`.

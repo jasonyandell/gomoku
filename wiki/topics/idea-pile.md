@@ -10,7 +10,7 @@
 > `git show ca76350:wiki/_archive/topics/idea-pile-graduated-results.md`)*):
 > **#9** batch-VCF → BUILT (GPU-VCF/VCT oracle, real-time); **#10** threat-molecules →
 > thesis alive but first probe NEGATIVE, big swing un-built; **#11** VCT-terminus →
-> throughput-win/robustness-loss, **superseded by [sound-world-recipe.md](sound-world-recipe.md)**.
+> faster epochs, no better than its control at equal training time, **superseded by [sound-world-recipe.md](sound-world-recipe.md)**.
 
 A parking lot for **wild-but-grounded research directions**: bigger swings than a
 single derby cell (which races *training recipes* on the [research board](../ops/research-board.md)).
@@ -176,9 +176,9 @@ idea-pile-graduated-results.md #10 *(removed; see note above)*.
 **Idea (one line):** end self-play at the first oracle-proven VCT (median ply ~19–20, cap50/cap25
 near-complete) and take the exact oracle verdict+move — halving plies and handing the value head
 a *verified* terminal instead of a bootstrapped one.
-**VERDICT — THROUGHPUT WIN, ROBUSTNESS LOSS → superseded by the sound-world recipe.** Terminus-only
-reaches equal strength at ~45% wall-clock but **never learns defense** (loses H2H to its five-played
-control; #101 shows a stable ~9-ply attractor, not VCT-avoidance). The opponent-independent
+**VERDICT — FASTER EPOCHS, NO STRONGER NET → superseded by the sound-world recipe.** Over 400 varied
+games it scores 41% against its five-played control at equal epochs and **50% at equal training time, 47% averaged
+over the nets around it** (2026-12-27, #119); white stays its weak side, and #101 shows a stable ~9-ply attractor, not VCT-avoidance. The opponent-independent
 VCT-defense **aux head** learned the representation but nothing made the POLICY act on it. The
 defense half was solved instead by **oracle-in-the-environment** — see
 [sound-world-recipe.md](sound-world-recipe.md). Living records:
