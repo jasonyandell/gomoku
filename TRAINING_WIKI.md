@@ -6216,3 +6216,41 @@ and zero overlap with any 0240 board. Local records in ~/data/gomoku-0256/
 include games.jsonl, *-ref.jsonl, engine logs, ref.py, audit.py, report.py
 and discordant board lists (Black stones, White stones, then Black and
 White win differences for play-on minus veto).
+
+## 2026-12-28 — A second training seed against Bruce (0286)
+
+At the 16,000-step budget of 0200/0256 the play-on lead repeated. The margin narrowed
+from 17 wins (22–5) to 11 (24–13) on the same 50 boards. Veto gained eight wins between
+runs and play-on gained two. The new lead came mostly from Black.
+
+| Cumulative SGD microsteps | Arm | Black W/L/D | White W/L/D | Total W/L/D |
+|---:|---|---|---|---|
+| 16,000 | veto | 11/39/0 | 2/48/0 | 13/87/0 |
+| 16,000 | play-on | 20/30/0 | 4/46/0 | 24/76/0 |
+| 25,600 | veto | 6/44/0 | 1/49/0 | 7/93/0 |
+| 25,600 | play-on | 21/29/0 | 9/41/0 | 30/70/0 |
+
+At 16,000, play-on/veto/tied by board score across both colors was
+15/5/30. By game it was 14/5/31 as Black and 2/0/48 as White.
+One board improved in both colors. At 25,600 the board counts were
+23/0/27, split 15/0/35 as Black and 8/0/42 as White. The lead grew as
+play-on gained six wins and veto lost six. These are repeated observations
+on the same openings. Two training seeds support the direction against
+Bruce, with little evidence yet about the spread across seeds.
+
+Ran `bash scripts/tail_subsample_ab_15x15.sh train ~/data/gomoku-0286 --seed 2`
+from the 825a5fb base with the seed patch in 2c67f66. Both logs confirm
+trainer 2 and worker 1002 versus the original defaults 0 and 1000.
+Both stopped at 4,200 seconds, veto at 27,712 steps and play-on at 27,584.
+Matched EMA epochs (veto/play-on) were 383/409 at 16,000 and 533/559 at
+25,600, the last common positive multiple of 3,200. Used cumulative SGD
+steps from offline histories, excluding warm-up.
+
+Bruce was sweep_runs/g15_128x10_bigbuf_e588_best.pt. CPU via cpu-slot,
+100 simulations per side per move, four stones, opening seed 256 with the
+same five shards as 0256. Local evidence in ~/data/gomoku-0286/ includes
+selection.txt, final-selection.txt, ref.py, audit.py and *-ref.jsonl.
+The 25,600-step games and report are under 25600/. At each budget the audit
+replayed all 200 games to termination and checked the recorded outcome,
+100 distinct games per arm, zero duplicates even across arms, and exact
+agreement on all 50 boards and both colors with 0256.

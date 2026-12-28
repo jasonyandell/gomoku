@@ -2968,7 +2968,7 @@ def _run_final_eval(cell: Cell, dirs: dict) -> None:
 
 def launch_cell(cell: Cell, foreground: bool, resume_path: str | None = None,
                 max_wall_secs: float = 0.0, final_eval: bool = False,
-                internal_eval: bool = False) -> None:
+                internal_eval: bool = False, seed: int = 0) -> None:
     dirs = cell_dirs(cell)
     dirs["checkpoint_dir"].mkdir(parents=True, exist_ok=True)
     dirs["records_dir"].mkdir(parents=True, exist_ok=True)
@@ -2982,6 +2982,8 @@ def launch_cell(cell: Cell, foreground: bool, resume_path: str | None = None,
     def spawn(label: str, cmd: list[str], env_override: dict | None = None):
         log_path = dirs["log_dir"] / f"{label}.log"
         log_f = open(log_path, "a")
+        if "--seed" in cmd:
+            print(f"{label} seed={cmd[cmd.index('--seed') + 1]}", file=log_f, flush=True)
         e = dict(env)
         if env_override:
             e.update(env_override)
@@ -2991,6 +2993,8 @@ def launch_cell(cell: Cell, foreground: bool, resume_path: str | None = None,
 
     print(f"=== launching cell {cell.name} ===")
     t_cmd = trainer_cmd(cell, dirs)
+    if seed:
+        t_cmd += ["--seed", str(seed)]
     if resume_path:
         t_cmd += ["--resume", str(resume_path)]
         print(f"  trainer resuming from {resume_path}")
@@ -3001,7 +3005,7 @@ def launch_cell(cell: Cell, foreground: bool, resume_path: str | None = None,
     # Give the trainer a head start so workers find the initial weights file.
     time.sleep(2.0)
     for i in range(cell.n_workers):
-        spawn(f"w{i}", worker_cmd(cell, dirs, f"w{i}", seed=1000 + i))
+        spawn(f"w{i}", worker_cmd(cell, dirs, f"w{i}", seed=1000 + i + seed))
     # Continuous internal-baseline eval (random/heuristic/lookahead) is OPT-IN.
     # For mature nets it is saturated noise (all pin ~100%, Elo ceiling-clamps)
     # AND costs real CPU (a lookahead:depth=4 cycle is ~200-320s, recurring every
@@ -3065,6 +3069,8 @@ def main() -> None:
     p = argparse.ArgumentParser()
     p.add_argument("--list", action="store_true", help="list defined cells and exit")
     p.add_argument("--cell", type=str, help="cell key from CELLS")
+    p.add_argument("--seed", type=int, default=0,
+                   help="Trainer seed and offset for worker seeds (1000 + worker index).")
     p.add_argument("--foreground", action="store_true",
                    help="run in foreground (Ctrl-C stops all). Default backgrounds.")
     p.add_argument("--clean", action="store_true",
@@ -3125,7 +3131,7 @@ def main() -> None:
 
     launch_cell(cell, foreground=args.foreground, resume_path=args.resume,
                 max_wall_secs=args.max_wall_secs, final_eval=args.final_eval,
-                internal_eval=args.internal_eval)
+                internal_eval=args.internal_eval, seed=args.seed)
 
 
 if __name__ == "__main__":
