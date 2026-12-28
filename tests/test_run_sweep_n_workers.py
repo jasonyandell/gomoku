@@ -45,3 +45,22 @@ def test_n_workers_zero_is_honored(monkeypatch):
         assert cell.n_workers == 0
     finally:
         CELLS["SMOKE"].n_workers = original
+
+
+def test_sweep_seed_reaches_trainer_and_workers(monkeypatch, tmp_path):
+    from unittest.mock import Mock
+
+    monkeypatch.setattr(run_sweep, "cell_dirs", lambda cell: {
+        key: tmp_path / key for key in ("checkpoint_dir", "records_dir", "log_dir", "worker_weights")
+    })
+    monkeypatch.setattr(run_sweep.time, "sleep", lambda seconds: None)
+    monkeypatch.setattr(run_sweep.subprocess, "Popen", Mock())
+    for args, expected in [([], [0, 1000, 1001]), (["--seed", "2"], [2, 1002, 1003])]:
+        monkeypatch.setattr("sys.argv", ["run_sweep.py", "--cell", "SMOKE", "--n-workers", "2", *args])
+        run_sweep.main()
+        commands = run_sweep.subprocess.Popen.call_args_list[-3:]
+        seeds = []
+        for call in commands:
+            cmd = call.args[0]
+            seeds.append(int(cmd[cmd.index("--seed") + 1]) if "--seed" in cmd else 0)
+        assert seeds == expected
