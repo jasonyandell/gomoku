@@ -6409,3 +6409,30 @@ alternating arm order. Local ~/data/gomoku-0363/ contains run.sh,
 verify.sh, audit.py, report.txt, games and logs. Replay verified 400
 terminal outcomes, engine replies, both colors on the same 50 boards,
 100 distinct lines per arm and no overlap with 0240/0256/0305/0330/0342/0357.
+
+### 2026-12-28 — White wins recurred at lower fixed Rapfi budgets (0377)
+
+At 10,000 nodes each play-on EMA won three White games and veto won
+none. Seed 3845 accounts for two of the six wins. At 5,000 nodes the
+only play-on White win was shared with veto (3809). Veto alone won as
+White on 3795 with 0286. The White edge varies across these samples.
+Each budget used different boards, so the difference cannot be attributed
+to the cap alone. Play-on led as Black in all four comparisons.
+
+|Nodes|16k EMA|Black wins veto / play-on|White wins veto / play-on|White paired play-on only / veto only / tied|
+|---:|---|---:|---:|---:|
+|5,000|0200|4 / 14|1 / 1|0 / 0 / 50|
+|5,000|0286|9 / 23|1 / 0|0 / 1 / 49|
+|10,000|0200|5 / 9|0 / 3|3 / 0 / 47|
+|10,000|0286|6 / 15|0 / 3|3 / 0 / 47|
+
+Each cell counts wins out of 50 per arm, with all remaining games losses.
+At 281ddcf, scripts/interleave_rapfi.py used seeds 3770–3819 at 5,000
+and 3820–3869 at 10,000. Both training seeds shared boards within each
+cap. CPU, 100 simulations, 15×15 freestyle rule 0, four random stones,
+alternating arm order and fresh Rapfi per color pair. Replay verified
+800 outcomes, engine replies, 100 distinct lines per arm per cap and
+no overlap between batches or with 0240/0256/0305/0330/0342/0357/0363.
+Across 400 weighted logs, 8,114 searches took at most 149 ms against
+a 59 s guard, with zero time cutoffs. Games, logs, run.sh, verify.sh,
+audit.py and report.txt live in ~/data/gomoku-white-fixed/.
