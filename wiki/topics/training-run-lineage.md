@@ -22,9 +22,8 @@ starting point for future sessions.
 > everywhere, from BOTH warm-start (`8rp0gjpm`) and from-scratch (`uublz536`) (#113);
 > black forces a proven VCT by ply ~9–13, so white's sharp-defense examples never
 > enter the buffer. The recipe-rebuild attempt **rails-v0** (drop terminus +
-> attacker-preserve, 15×15 idx-2, `vraf0b6e`, #116) cured the terminus-ejection but
-> **re-collapsed white via a different pathway** (side-favored opening → value
-> poisoning), while banking one genuinely new signal — a mid-game **momentum swing**
+> attacker-preserve, 15×15 idx-2, `vraf0b6e`, #116) **collapsed white again**; its levers
+> never fired under the veto (corrected 2026-12-27, #118), while banking one genuinely new signal — a mid-game **momentum swing**
 > (blunder-punishing tactics). Full arc: [sound-world-recipe.md](sound-world-recipe.md).
 > The Bruce/idx-2 note below is the immediately-prior era.
 
@@ -69,7 +68,7 @@ starting point for future sessions.
 | Bruce / idx-2 fixed-openings (15×15) | `gogpmbhw` | Can a single-fair-opener self-play-only net (idx-2, recency-0.5) climb past the buffer-knob plateau? | Plateaued ~50 elo, **buffer-knob-proof** (reuse/window/freshness exhausted), 0/16 vs Rapfi, 0%-white hole. The self-play-only baseline-to-beat. | Motivated the external gradient (teacher #77/#46 → DEAD-END) and then the sound-world on-policy recipe. |
 | Sound-world 9×9 (from-scratch) | `zeed2xw5` | Does an on-policy oracle veto + VCT terminus kill the 9-ply fast-attack attractor that off-policy injection never could? | **YES — 9×9 chapter CLOSED** (#107, 2026-07-01/02). Attractor killed in a day; bare net + cap50 finisher = 95% vs heuristic (bare draws). Champion `107b`. | Attempted graduation to 13×13. |
 | Sound-world 13×13 (warm + scratch) | `8rp0gjpm` (warm) / `uublz536` (scratch) | Does the validated 9×9 recipe graduate to 13×13? | **NO — STRUCTURAL negative** (#113). Attack-only specialist, **white 0/20** from both seeds; black forces VCT by ply ~9–13 → white's defense examples never enter the buffer. The OLD full-game 128×10 net beat both with both colors (two games per match). | Reframed the line → recipe rebuilds (rails). |
-| rails-v0 (15×15 idx-2) | `vraf0b6e` | Does dropping the terminus (+ attacker-preserve) cure white-starvation? | **PARTIAL** (#116). Terminus-ejection cured, but idx-2 is black-tilted → white re-collapsed via value-poisoning (a DIFFERENT pathway to the same #113 outcome); closed e5524. New signal: a mid-game **momentum swing** (blunder-punishing). | Levers next: tail-subsampling (#118), fairer opening (swap2). |
+| rails-v0 (15×15 idx-2) | `vraf0b6e` | Does dropping the terminus (+ attacker-preserve) cure white-starvation? | **NOT TESTED** (#116, corrected 2026-12-27 in #118): under the full-breadth veto neither lever ever fires, so this was the sound-world recipe on a new board. White collapsed again; closed e5524. New signal: a mid-game **momentum swing** (blunder-punishing). | Levers next: a real play-on, fairer opening (swap2). |
 
 ## Design Record Map
 

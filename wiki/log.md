@@ -458,3 +458,10 @@ A corrections pass over the logbook found that every net-vs-net match of 2026-06
 line and verdict, [story.md](story.md) chapter 8 and [idea-pile.md](topics/idea-pile.md) #11 now carry the
 equal-time score (170-169-61; the nets around it average 47%). Dated entry in `TRAINING_WIKI.md`. New: `scripts/vct_terminus_equal_time_9x9.sh`,
 `scripts/ema_weights.py`.
+
+## [2026-12-27] rails-v0's levers never fired: the tail A/B is void (#118)
+
+- **Canonical home:** the note above "Status — rails-v0" in [sound-world-recipe](topics/sound-world-recipe.md); evidence in TRAINING_WIKI 2026-12-27.
+- **Withdrawn:** "the terminus cure worked", "forced-win tails poisoned value", "necessary but not sufficient". **Stands:** the run's curves.
+- **Blast radius fixed:** alphazero, index, story, training-run-lineage, idea-pile.
+- **Mechanism:** the worker refuses `--tail-subsample` under a full-breadth veto; a test plays real games.

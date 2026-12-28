@@ -255,8 +255,9 @@ def parse_args() -> argparse.Namespace:
                         "class slip. Teaches the net to CLOSE on-policy (fold "
                         "the oracle finisher into the net) instead of only "
                         "attacking. The attacker complement of --oracle-veto; "
-                        "pair with the veto and NO --vct-terminus for the "
-                        "play-on 'rails' recipe. Native (non-Gumbel) path only. "
+                        "but under a full-breadth veto no mover "
+                        "ever has a proven VCT, so there it never fires "
+                        "(#118). Native (non-Gumbel) path only. "
                         "Default OFF = byte-identical self-play.")
     p.add_argument("--tail-subsample", type=float, default=1.0, metavar="KEEP",
                    help="Tail-subsample keep fraction (issue #116, rails-v0 "
@@ -267,7 +268,8 @@ def parse_args() -> argparse.Namespace:
                         "tail from dominating the buffer (value-poisoning + "
                         "losing-side starvation). Reuses the --attacker-preserve "
                         "solve for the decided signal, so it REQUIRES "
-                        "--attacker-preserve. 1.0 (default) = OFF = byte-identical "
+                        "--attacker-preserve; refused with a full-breadth "
+                        "--oracle-veto, where no tail exists. 1.0 (default) = OFF = byte-identical "
                         "self-play (no rng draw, no example dropped). Native path.")
     p.add_argument("--oracle-veto-max-cands", type=int, default=0,
                    help="Staged-escalation breadth cap for the --oracle-veto "
@@ -1077,6 +1079,11 @@ def main() -> None:
             "--tail-subsample < 1.0 requires --attacker-preserve (the decided-"
             "tail signal comes from its VCT solve); got "
             f"--tail-subsample {args.tail_subsample} without --attacker-preserve")
+    if args.tail_subsample < 1.0 and args.oracle_veto and args.oracle_veto_max_cands == 0:
+        raise SystemExit(
+            "--tail-subsample < 1.0 does nothing under a full-breadth --oracle-veto: "
+            "the veto never lets a player reach a proven win, and ends the game when "
+            "every move would hand one over, so no game has a decided tail to drop (#118)")
     configure_tail_subsample(keep_frac=args.tail_subsample)
     # Oracle/search overlap (perf): run the per-ply mega-solve concurrently
     # with the MPS search wave. Default OFF = byte-identical serial order.
