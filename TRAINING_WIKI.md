@@ -6551,3 +6551,73 @@ Black won with d9 (c8/h13), f9 (c9/h9, 0200 play-on) and f9 (g8/b13,
 0286 play-on). Only 0286 veto won as White, with l9 offering h5 or m10.
 The forks establish wins on the reached boards. Whether g4 loses against
 best play remains open.
+
+### 2026-12-28 · 0415 · White's h4 after g4 e5 on 3795
+
+From the checkout with the local Rapfi build (6e0a1329, default config,
+one thread, freestyle), rerun with
+
+```sh
+GOMOKU_BOARD_SIZE=15 ~/code/mk5-main/scripts/cpu-slot --threads 1 --timeout 1800 -- uv run python -m scripts.probe_seed3795_g4
+```
+
+Start with e1 h2 b15 l8 e4. Each cell gives the best reply and Rapfi's
+signed Eval for the side to move, from a fresh process per cell. The first
+three columns force White's move at ply 6 and search Black's
+reply. The last forces the archived g4 e5 pair and searches White's turn.
+No root reported mate.
+
+|Node cap per turn|Black after g4|Black after l5|Black after k7|White after g4 e5|
+|---|---|---|---|---|
+|10k|e5 −149|f4 −534|g2 −723|h4 +148|
+|50k|e5 −225|f4 −555|c1 −703|h4 +102|
+|200k|e5 −351|f4 −644|f5 −740|h4 +409|
+|1M|g6 −338|l6 −629|f1 −845|h4 +624|
+
+White retains an edge in all three ply-6 branches at 1M. k7 scores best for
+White at every cap. At 1M Black switches to g6, so the e5 branch alone
+cannot settle g4 against best play.
+
+Rapfi against itself, 1M nodes per turn for both colors, fresh process per
+game with RESTART and BOARD per search. Suffixes after e1 h2 b15 l8 e4 g4 e5
+include the chosen or imposed eighth move. The probe checks occupancy and
+terminal status before every stone and replays each result to completion.
+
+The original 900-second CPU slot expired after ply 173 in the h5 game.
+I restored the board from the printed moves in a fresh pool and continued
+at the same cap. The command above allows 1800 seconds. Rapfi sometimes
+omits Eval for an immediate finish. The script prints unscored in that case.
+
+**h4 · White e2–i2 · 30 plies**
+
+```
+h4 h6 i4 f4 e3 d1 i5 c1 b1 g1 f1 e6 j6 k7 i2 e7 e8 i3 f2 g3 g2 j2 e2
+```
+
+**e3 · Black b11–f11 · 71 plies**
+
+```
+e3 d4 f5 f6 c3 d6 e6 d7 i2 h3 d3 f3 g2 f2 g5 g6 f4 h6 j4 h4 h5 g7 h8 i5 g3
+g1 f8 f9 d5 f7 e7 g8 c1 d2 b3 a3 c4 a2 c5 c2 c6 c7 j2 k2 j3 j5 h7 g9 g10 d9
+e9 c10 e8 e10 d10 c11 c9 f11 g12 d11 c12 e11 g11 b11
+```
+
+**h5 · Draw · 225 plies**
+
+```
+h5 f3 g2 f5 h4 h3 f2 e2 e3 g6 d3 f6 i5 j6 i6 f4 f7 i3 d6 c5 d5 d4 c3 h8 g7
+i7 g9 j8 j7 k8 g8 h7 i8 h9 h10 k5 l4 f8 l10 k6 k4 l7 m6 j4 j2 i2 k9 m7 l6
+j12 j11 i11 l11 l12 i12 k10 e10 f10 g11 g10 n9 k11 d11 m13 j10 f11 f12 e12
+d13 e13 d10 d9 m9 j9 n10 n7 k7 o11 n12 n11 m5 k3 n4 o3 l3 j5 i4 h11 i10 m4
+l2 l5 c12 f9 k12 m10 a3 b3 a14 b13 l9 o9 e8 c4 b4 g5 h6 e11 j3 l13 e14 b11
+d12 d14 k13 b12 b14 o15 n14 b9 b10 c9 e9 e7 d8 o12 k2 l1 n2 m2 o10 c10 n3
+n5 m11 o13 o14 i9 e6 c7 c8 b8 d7 g3 m8 m3 m12 c6 b7 n8 c11 g12 h12 i13 h14
+j13 h13 g14 g13 f13 m1 c13 e15 f14 o8 n6 o7 o6 o5 o4 n13 k1 i1 j1 h1 g1 f1
+f15 g15 d2 d1 n1 o2 h15 c14 d15 c15 i14 c2 c1 j14 k14 i15 j15 l14 m14 k15
+b5 b6 l15 a9 a10 b2 a13 a12 a5 a4 a15 m15 n15 a8 a1 b1 a11 o1 a6 a2 a7
+```
+
+White can win here with h4 in matched search. Black's f4 at ply 11
+already reports −M24. The archived h5 also held to a full board at this
+budget, while e3 lost again. These are sampled lines, not a forced result
+from ply 7. The zero score alone would have been insufficient to call a draw.
