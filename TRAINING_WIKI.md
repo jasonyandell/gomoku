@@ -6254,3 +6254,33 @@ The 25,600-step games and report are under 25600/. At each budget the audit
 replayed all 200 games to termination and checked the recorded outcome,
 100 distinct games per arm, zero duplicates even across arms, and exact
 agreement on all 50 boards and both colors with 0256.
+
+## 2026-12-28 — Seed 2 against 100 ms Rapfi (0305)
+
+Seed 2 play-on led at both matched budgets. At 16,000 steps all 13 extra
+wins came as Black. Seed 1 led 10–5 on these same 50 boards (0256).
+
+| Steps | EMA | Black W/L/D | White W/L/D | Total W/L/D |
+|---|---|---|---|---|
+| 16,000 | veto e383 | 4/46/0 | 2/48/0 | 6/94/0 |
+| 16,000 | play-on e409 | 17/33/0 | 2/48/0 | 19/81/0 |
+| 25,600 | veto e533 | 4/46/0 | 1/49/0 | 5/95/0 |
+| 25,600 | play-on e559 | 13/37/0 | 2/48/0 | 15/85/0 |
+
+Counts below give play-on ahead / veto ahead / tied against Rapfi.
+Board comparisons sum both colors before comparing.
+
+| Steps | Black | White | All games | Boards |
+|---|---|---|---|---|
+| 16,000 | 13/0/37 | 1/1/48 | 14/1/85 | 14/1/35 |
+| 25,600 | 11/2/37 | 1/0/49 | 12/2/86 | 12/2/36 |
+
+Used ~/data/gomoku-0286/ema-rails-v0[-play]-STEPS.pt with
+scripts/eval_vs_rapfi.py on CPU via cpu-slot, freestyle 15×15, 100 simulations,
+four opening stones, seed 256, five shards of ten boards with colors swapped.
+Local ~/data/gomoku-0305/ contains run.sh, audit.py, report.txt and raw
+games, results and engine logs by step and arm. Replay verified all 400
+terminal outcomes, 100 distinct games per arm per budget, zero duplicate
+board/color keys and exact agreement with 0256. All 20 Rapfi processes
+loaded weights and reported positive search times. Some individual moves
+reported 0 ms.
