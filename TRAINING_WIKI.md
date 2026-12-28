@@ -6105,3 +6105,34 @@ seed 0, eight simulations, budget 25 (tests/test_tail_subsample_games.py).
 Default veto: zero proven mover wins, 431 plies and examples. Play-on: six
 wins in 407 plies, 407 examples at keep=1 and 397 at keep=0. Seed 3 had no
 such wins even with play-on. This tests the data path, not playing strength.
+
+## 2026-12-27 — Roster 0200 results
+
+**Play-on won the direct match. White still collapsed in self-play.** Ran the
+protocol above from b3cd46a. Each arm hit its 4,200 s limit. At 16,000 steps
+the EMA files came from epochs 392 (veto), 438 (play), 431 (10%).
+In each row the first model gets half a point per draw. All matches used
+the same 200 paired openings, with 400 distinct games verified per match.
+
+| Steps | Play vs veto W/L/D | Score | 10% vs play W/L/D | Score |
+|---:|---:|---:|---:|---:|
+| 16000 | 301/57/42 | 80.5% | 161/217/22 | 43.0% |
+| 9600 | 300/90/10 | 76.25% | 143/250/7 | 36.625% |
+| 3200 | 359/36/5 | 90.375% | 78/320/2 | 19.75% |
+
+Over steps (9600,16000], veto/play/10% produced 3436/4292/3333 games
+(34/43/33 games per 64-step epoch), 28.6/22.0/27.0 plies per game,
+204.8/152.3/166.1 retained examples per game after augmentation, and
+5.2/5.1/5.8 sample reuse. Value loss averaged .119/.097/.103 on each
+arm's own replay distribution. The 10% arm played longer games than full
+play-on and retained more examples per game despite thinning.
+
+White took 5.2/4.3/4.6% of decisive games. Both treatments missed the
+five-point defense target. Yet play-on as White went 119/47/34 against
+veto at 16k. Self-play pits White against its own improving Black.
+The gain and the cost of thinning cleared the preregistered thresholds
+at all three points. They share training trajectories and openings.
+Test independent seeds and an unrelated opponent before generalizing.
+
+Local evidence: ~/data/gomoku-0200/report.txt, adjacent match JSON,
+ema-*.pt, sweep_logs and offline W&B histories.

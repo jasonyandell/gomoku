@@ -220,6 +220,12 @@ strong, defends-and-closes net at 13×13 and beyond.
 > `--oracle-play-on` for this case. Only then does full-breadth veto accept
 > `--tail-subsample` with attacker preserve. See the 2026-12-27 protocol in TRAINING_WIKI.md.
 
+**2026-12-27, roster 0200.** On 15×15 idx-2, letting the doomed side play
+its search move scored 80.5% against rails-v0 at 16,000 steps. Keeping 10%
+of the proven tail scored 43% against full play-on. White's decisive self-play
+share fell below 6% in all three arms. See [the matched EMA matches](../../TRAINING_WIKI.md#2026-12-27--roster-0200-results)
+for the one-seed limitation and earlier checkpoints.
+
 **Status — rails-v0 (2026-07-03, #116, wandb `vraf0b6e`, 15×15 idx-2): partial — the terminus cure worked but a NEW failure mode emerged.** Ideas 1+2 went live: terminus DROPPED (play-on),
 `--oracle-veto` + `--attacker-preserve` keep both sides sound. Trajectory over ~1900 epochs (pl
 4.99→1.6, ~3 s/ep): white-share started healthy (~37% @ e100), fell, briefly recovered (0.05→0.26
