@@ -6076,3 +6076,32 @@ The median leaves out moves under 10K positions, mostly forced or already decide
 
 **Now.** The worker refuses the pair, `tests/test_tail_subsample_games.py` plays real games with and without the veto, and the smoke check says when it tested nothing. Next is a real play-on: when every move loses, play one anyway.
 **For whoever runs it:** the trainer counts epochs before any game arrives, a different number in each arm, so match arms on `cumsteps`, not epochs.
+
+## 2026-12-27 — Play-on under the veto, roster 0200: protocol before training
+
+15×15 fixed idx-2, fresh rails-v0 versus rails-v0-play (add only
+`--oracle-play-on`). Include rails-v0-tail (play-on plus 10% keep) alongside
+both. Each gets 4,200 trainer seconds. From the worktree after uv sync:
+
+    bash scripts/tail_subsample_ab_15x15.sh train ~/data/gomoku-0200 tail
+    bash scripts/tail_subsample_ab_15x15.sh match ~/data/gomoku-0200 tail
+    .venv/bin/python scripts/tail_subsample_ab_report.py ~/data/gomoku-0200
+
+Primary comparison at the last common positive multiple of 3,200 cumulative
+SGD microsteps. Warm-up epochs do not count. Check 6,400 and 12,800 steps
+earlier for sensitivity. Compare EMA weights without solver assistance at 100
+simulations, 200 seed-0 four-stone openings with colors reversed (verify 400
+distinct games per match). Score draws as half. Play vs control first, then
+10% vs play. Call a gain at 55%, harm at or below 45%, otherwise inconclusive.
+Report white's fraction of decisive self-play games over the final 6,400
+steps separately (five percentage points higher is the defense target), with
+plies and retained examples/game. Longer games can follow mechanically from
+playing out a loss. Each value loss describes its own replay mix. One seed,
+paired colors, and sibling opponents limit generalization. If the control has
+yet to collapse, report prevention as unresolved.
+
+Data gate before training, real solver, six 9×9 uniform-evaluator games,
+seed 0, eight simulations, budget 25 (tests/test_tail_subsample_games.py).
+Default veto: zero proven mover wins, 431 plies and examples. Play-on: six
+wins in 407 plies, 407 examples at keep=1 and 397 at keep=0. Seed 3 had no
+such wins even with play-on. This tests the data path, not playing strength.

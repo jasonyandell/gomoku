@@ -186,16 +186,19 @@ _VETO_MAX_CANDS = 0
 # the same numeric class as a wave-size change; targets/records are unchanged
 # in kind and the flag-on path is deterministic per seed. Default OFF.
 _ORACLE_OVERLAP_ENABLED = False
+_ORACLE_PLAY_ON = False
 
 
 def configure_oracle_veto(enabled: bool | None = None,
-                          max_cands: int | None = None) -> None:
+                          max_cands: int | None = None,
+                          play_on: bool = False) -> None:
     """Enable / parameterize the gen-side oracle veto (process-wide). None
     leaves a field unchanged. Call once before generation. Gating is purely on
     these globals, so the default-off path is byte-identical self-play and never
     imports MLX. `max_cands` (0 = full breadth) is the staged-escalation stage-1
     breadth cap; see _VETO_MAX_CANDS."""
-    global _ORACLE_VETO_ENABLED, _VETO_MAX_CANDS
+    global _ORACLE_VETO_ENABLED, _VETO_MAX_CANDS, _ORACLE_PLAY_ON
+    _ORACLE_PLAY_ON = play_on
     if enabled is not None:
         _ORACLE_VETO_ENABLED = bool(enabled)
     if max_cands is not None:
@@ -762,7 +765,10 @@ def _veto_policy(pi: np.ndarray, vmap: np.ndarray, legal: np.ndarray) -> np.ndar
     with zero mass on proven blunders. If the search put ALL its mass on
     blunders (visited only losing moves), falls back to uniform over the legal
     non-blunder cells — the caller guarantees at least one exists (the all-lose
-    case is partitioned out as a defender terminus before search)."""
+    case normally ends before search). With play-on, preserve the entire
+    search distribution when the veto has no alternative."""
+    if _ORACLE_PLAY_ON and np.all(vmap[legal] >= 0.5):
+        return pi
     keep = vmap < 0.5
     masked = np.where(keep, pi, 0.0)
     s = masked.sum()
@@ -864,7 +870,7 @@ def _apply_oracle_partitions(oracle_res, active, active_games, planes_list,
                 planes_list, surv_slots, vmaps, vmasks, profile)
         for g_idx, s in zip(active, surv_slots):
             pending_vct[g_idx] = vmaps[s] if vmasks[s].any() else None
-        if _ORACLE_VETO_ENABLED:
+        if _ORACLE_VETO_ENABLED and not _ORACLE_PLAY_ON:
             surv_planes = [planes_list[s] for s in surv_slots]
             active, active_games = _oracle_veto_partition(
                 active, active_games, surv_planes, pending_vct, ply,

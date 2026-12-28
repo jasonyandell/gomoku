@@ -1727,8 +1727,7 @@ def main() -> None:
     # wandb setup
     run = None
     if args.wandb:
-        key = load_wandb_key_from_keychain()
-        if not key:
+        if os.environ.get("WANDB_MODE") != "offline" and not load_wandb_key_from_keychain():
             print("warning: --wandb set but no WANDB_API_KEY in keychain or env")
         else:
             import wandb

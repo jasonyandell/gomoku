@@ -231,6 +231,8 @@ def parse_args() -> argparse.Namespace:
                         "(cap50 = the near-complete first-VCT detector sweet spot: "
                         "98.8%% of VCTs, 96%%+ of games, 40-850x cheaper than deep "
                         "search). Only matters with --vct-terminus.")
+    p.add_argument("--oracle-play-on", action="store_true",
+                   help="With --oracle-veto, play the search policy when every legal move loses.")
     p.add_argument("--oracle-veto", action="store_true", default=False,
                    help="Sound-world oracle veto (issue #107): every self-play "
                         "ply, bulk escape-solve the wave (GPU oracle, the "
@@ -255,7 +257,7 @@ def parse_args() -> argparse.Namespace:
                         "class slip. Teaches the net to CLOSE on-policy (fold "
                         "the oracle finisher into the net) instead of only "
                         "attacking. The attacker complement of --oracle-veto; "
-                        "but under a full-breadth veto no mover "
+                        "but under a full-breadth veto without --oracle-play-on no mover "
                         "ever has a proven VCT, so there it never fires "
                         "(#118). Native (non-Gumbel) path only. "
                         "Default OFF = byte-identical self-play.")
@@ -269,7 +271,7 @@ def parse_args() -> argparse.Namespace:
                         "losing-side starvation). Reuses the --attacker-preserve "
                         "solve for the decided signal, so it REQUIRES "
                         "--attacker-preserve; refused with a full-breadth "
-                        "--oracle-veto, where no tail exists. 1.0 (default) = OFF = byte-identical "
+                        "--oracle-veto unless --oracle-play-on is set. 1.0 (default) = OFF = byte-identical "
                         "self-play (no rng draw, no example dropped). Native path.")
     p.add_argument("--oracle-veto-max-cands", type=int, default=0,
                    help="Staged-escalation breadth cap for the --oracle-veto "
@@ -1065,7 +1067,8 @@ def main() -> None:
     # --oracle-veto-max-cands K > 0 = staged-escalation breadth (big-board
     # lever); 0 keeps the original full-breadth-every-ply semantics.
     configure_oracle_veto(enabled=args.oracle_veto,
-                          max_cands=args.oracle_veto_max_cands)
+                          max_cands=args.oracle_veto_max_cands,
+                          play_on=args.oracle_play_on)
     # Attacker-preserve mask (issue #116, sound-world idea #2): no-op unless
     # --attacker-preserve is set (gated purely on the process global; default-
     # off never imports MLX). When on, restricts the recorded+played policy to
@@ -1079,7 +1082,8 @@ def main() -> None:
             "--tail-subsample < 1.0 requires --attacker-preserve (the decided-"
             "tail signal comes from its VCT solve); got "
             f"--tail-subsample {args.tail_subsample} without --attacker-preserve")
-    if args.tail_subsample < 1.0 and args.oracle_veto and args.oracle_veto_max_cands == 0:
+    if (args.tail_subsample < 1.0 and args.oracle_veto
+            and args.oracle_veto_max_cands == 0 and not args.oracle_play_on):
         raise SystemExit(
             "--tail-subsample < 1.0 does nothing under a full-breadth --oracle-veto: "
             "the veto never lets a player reach a proven win, and ends the game when "

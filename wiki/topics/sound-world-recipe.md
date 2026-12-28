@@ -216,8 +216,9 @@ strong, defends-and-closes net at 13×13 and beyond.
 > **So the tail A/B was not run: both arms are the same recipe.** What is measured below (white-share, plies,
 > `loss/value`) stands. The explanations do not: "the terminus cure worked", "forced-win tails poisoned
 > value", and "necessary but not sufficient" were never tested. Ideas 1 and 2 are still **untried**: a real
-> play-on must let the doomed side keep playing when every move loses. The worker now refuses
-> `--tail-subsample` with a full-breadth veto; `tests/test_tail_subsample_games.py` plays the games.
+> play-on must let the doomed side keep playing when every move loses. Roster 0200 added
+> `--oracle-play-on` for this case. Only then does full-breadth veto accept
+> `--tail-subsample` with attacker preserve. See the 2026-12-27 protocol in TRAINING_WIKI.md.
 
 **Status — rails-v0 (2026-07-03, #116, wandb `vraf0b6e`, 15×15 idx-2): partial — the terminus cure worked but a NEW failure mode emerged.** Ideas 1+2 went live: terminus DROPPED (play-on),
 `--oracle-veto` + `--attacker-preserve` keep both sides sound. Trajectory over ~1900 epochs (pl

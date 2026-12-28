@@ -2666,6 +2666,19 @@ CELLS: dict[str, Cell] = {
 }
 
 
+import dataclasses as _dc
+
+# Roster 0200: inherit the full rails recipe, changing only the worker treatment.
+_rails = CELLS["rails-v0"]
+CELLS["rails-v0-play"] = _dc.replace(
+    _rails, name="rails-v0-play",
+    extra_worker_args=[*_rails.extra_worker_args, "--oracle-play-on"],
+)
+CELLS["rails-v0-tail"] = _dc.replace(
+    _rails, name="rails-v0-tail",
+    extra_worker_args=[*_rails.extra_worker_args, "--oracle-play-on", "--tail-subsample", "0.1"],
+)
+
 # --- #77: Rapfi-distillation teacher cell (live-validate the sensei) ----------
 # Byte-identical to G15-fixed-openings (same recipe: 1M packed buffer +
 # recency-frac 0.5, 9 fair 15x15 openings, 3 workers, gumbel-root m16,
@@ -2677,7 +2690,6 @@ CELLS: dict[str, Cell] = {
 # read from env so the overnight loop owns them (the teacher-OFF control is the
 # same seed with BRUCE_TEACHER_WEIGHT=0.0). See issue #77 / wiki eval-teacher-sensei.
 import os as _os
-import dataclasses as _dc
 _TEACHER_NPZ = _os.environ.get(
     "BRUCE_TEACHER_NPZ",
     "/Users/jason/data/swap2/teacher/teacher_bruce_e2659_fair9.npz")
@@ -3082,6 +3094,8 @@ def main() -> None:
                         "noise for mature nets, and the ~200-320s/cycle lookahead "
                         "games steal CPU from the Rapfi ladder. Turn ON for "
                         "cold-start runs where the baseline ladder tracks the climb.")
+    p.add_argument("--keep-last-n", type=int, default=None,
+                   help="Override checkpoint retention for step-matched comparisons.")
     p.add_argument("--run-base", type=str, default=None,
                    help="Root for sweep_runs/ and sweep_logs/ (default: the repo "
                         "root). The autolab points this at ~/data so run DATA lives "
@@ -3101,6 +3115,9 @@ def main() -> None:
         cell.epochs = args.epochs
     if args.n_workers is not None:
         cell.n_workers = args.n_workers
+
+    if args.keep_last_n is not None:
+        cell.keep_last_n = args.keep_last_n
 
     if args.clean:
         clean_cell(cell)
