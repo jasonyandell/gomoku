@@ -6349,3 +6349,37 @@ lines per checkpoint, each color once per shared board, no overlap with
 0240, 0256/0305 or 0330. All 20 logs showed loaded weights and positive
 search times. Pool uses 0256 for training seed one and 0305 for two on
 the same first 50 boards, then 0330 and 0342 for both.
+
+## 2026-12-28 · Interleaved Rapfi rematch (0357)
+
+To check the timing imbalance in 0342, five CPU workers each ran both
+colors with one arm and immediately both with the other on the same board.
+Order reversed each board (25 starts apiece per training seed). Each pair
+had a fresh Rapfi process. Same 16k EMAs, 100 simulations, 15×15 freestyle,
+rule 0, four random stones, 100 ms. Each board uses its own RNG seed.
+The opening-only overlap check caught 357 (= 256 + 101, an old shard).
+We excluded it everywhere and substituted 407 in the same order slot,
+leaving 358–407. The replacement ran with one worker.
+
+W/L/D by model color. Each row has 50 logs with weights loaded. Search
+columns give median/p95/max across Rapfi Speed messages including 0 ms,
+nearest-rank p95, nodes in thousands as reported by the engine.
+
+|Seed / arm|Black|White|Searches|ms|>100 ms|k nodes|
+|---|---|---|---:|---|---:|---|
+|0200 veto|2/48/0|0/50/0|1098|70/74/79|0|20/35/45|
+|0200 play|21/29/0|4/46/0|972|69/73/77|0|19/32/46|
+|0286 veto|5/45/0|0/50/0|1102|70/74/210|6|18/29/50|
+|0286 play|14/36/0|2/48/0|1075|70/74/78|0|17/28/47|
+
+Play better / veto better / equal by Black, White and summed board score
+(win 1, draw 0, loss −1): 0200 **19/0/31, 4/0/46, 23/0/27**;
+0286 **12/3/35, 2/0/48, 14/3/33**. The lead persisted with the timing
+tail reversed. White still rests on six discordances. Median search nodes
+were 1k lower against play in each seed. Positions and game lengths differ,
+so this clock test cannot establish equal search work.
+
+Local evidence in ~/data/gomoku-0357/ (reproduce.sh, audit.py, report.txt,
+per-arm games.jsonl, results.jsonl and logs). Replay confirmed 100 unique
+lines per checkpoint, terminal scores, both seats on every shared board,
+alternating order and zero overlap with 0240, 0256/0305, 0330 or 0342.
