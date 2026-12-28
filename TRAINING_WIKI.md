@@ -6464,3 +6464,61 @@ audit.py and report.txt. Replay checked every reply and outcome in all
 1,600 games including ~/data/gomoku-white-fixed/, matching all four stones
 by color and seed. Zero time cutoffs. The 800 new games logged 8,012
 timed searches, maximum 845 ms against a 59 s guard.
+
+### 2026-12-28 · 0390 · Where Rapfi's White-game results split
+
+Of 400 matched pairs, 19 changed winner on 11 distinct openings. Black
+(Rapfi) chose the first different move in all 19, including 13 on its
+first turn after setup. Play-on gained four wins and lost two
+going to 10k in 0200, and gained five and lost two in 0286. On seed 3795
+the same e12 → e4 change helped both play-on Whites and hurt veto 0286.
+The first difference identifies a branch, not a proven mistake.
+
+Offline reproduction from the repo root with both 0383 archives in ~/data:
+`GOMOKU_BOARD_SIZE=15 python -m scripts.replay_white`. Replay checked all
+800 White games through termination and reproduced all eight totals above.
+Ply includes the four opening stones. Coordinates count from a1 at top left.
+
+|Training|Arm|Opening seed|White 5k → 10k|Ply|Side|5k|10k|
+|---|---|---:|---|---:|---|---|---|
+|0200|veto|3776|loss → win|7|Black|h4|h8|
+|0200|veto|3809|win → loss|5|Black|j8|d5|
+|0200|play-on|3782|loss → win|5|Black|g5|g4|
+|0200|play-on|3795|loss → win|5|Black|e12|e4|
+|0200|play-on|3807|loss → win|9|Black|d13|i3|
+|0200|play-on|3809|win → loss|5|Black|j8|d5|
+|0200|play-on|3824|loss → win|5|Black|k13|g11|
+|0200|play-on|3835|win → loss|5|Black|b8|g11|
+|0286|veto|3774|loss → win|11|Black|j4|l3|
+|0286|veto|3795|win → loss|5|Black|e12|e4|
+|0286|veto|3824|win → loss|5|Black|k13|g11|
+|0286|veto|3835|win → loss|5|Black|b8|g11|
+|0286|play-on|3782|loss → win|5|Black|g5|g4|
+|0286|play-on|3795|loss → win|5|Black|e12|e4|
+|0286|play-on|3807|loss → win|7|Black|e11|d11|
+|0286|play-on|3835|win → loss|5|Black|b8|g11|
+|0286|play-on|3845|loss → win|11|Black|f5|h3|
+|0286|play-on|3849|loss → win|7|Black|f5|d3|
+|0286|play-on|3866|win → loss|5|Black|j10|h11|
+
+On 3782 both play-on runs won only at 10k. X marks Black before the split.
+Rapfi played g5 at 5k and g4 at 10k.
+
+```text
+   a b c d e f g h i j k l m n o
+ 1  . . . . . . . . . . . . . . .
+ 2  . . . . . . X . . . . . . . .
+ 3  . . . . . . . . . . . . . . .
+ 4  . . . . . . . . . . . . . . .
+ 5  . . . . . . . . . O . . O . .
+ 6  . . . . . . . . . . . . . . .
+ 7  . . . . . . . . . . . . . . .
+ 8  . . . . . . . . . . . . . . .
+ 9  . . . . . . . . . . . . . . .
+10  . . . . . . . . . . . . . . .
+11  . . . . . . . . . . . . . . X
+12  . . . . . . . . . . . . . . .
+13  . . . . . . . . . . . . . . .
+14  . . . . . . . . . . . . . . .
+15  . . . . . . . . . . . . . . .
+```
