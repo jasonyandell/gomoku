@@ -174,12 +174,12 @@ thread ([mcts-perf-ceiling](topics/mcts-perf-ceiling.md)).
 ## Chapter 9 — Now (Jul 2026): the open question
 
 The first rebuild was tried immediately: **rails-v0** (2026-07-03, #116) dropped
-the terminus and kept both sides oracle-sound — and the cure *worked* (white
-positions finally get recorded) while exposing the next layer of the onion: on
-the black-tilted idx-2 opener, black's forced-win tails **poison the value
-head** (vl→0.03, the death-tell tripped) and white re-collapses. Removing the
-terminus is necessary but not sufficient on an unfair opening. Next levers, in
-order: **tail subsampling** (#118, staged and gated) and a **fairer opening**.
+the terminus on 15×15 idx-2, and white collapsed again (value loss 0.03, white
+winning 1.5% of games). In July we blamed black's long forced-win tails. In
+December (#118) we found there are none: the veto ends every game before anyone
+holds a proven win, so all of rails-v0's new levers were idle and it was the old
+recipe on a new board. Next levers: a **real play-on**, where the doomed side
+keeps playing, and a **fairer opening**.
 And the pivotal unknown the whole arc has been narrowing toward: **is 13×13 a
 forced black win?** 15×15 is proven (Allis), 9×9 is drawish between sound
 players (a fast black win within the oracle's cap50 horizon), 13×13 is open —

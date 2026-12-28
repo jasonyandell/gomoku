@@ -1,5 +1,5 @@
 # The sound-world recipe (#107) — oracle in the environment, not the loss
-> **Status: LIVE** *(2026-07-04)* — the current frontier recipe (9×9 closed with it; 13×13 open).
+> **Status: LIVE** *(2026-07-04; rails-v0 corrected 2026-12-27)* — the current frontier recipe (9×9 closed with it; 13×13 open).
 
 **One-line:** self-play where the GPU oracle makes blunders unplayable (veto) and both game-ends
 exact (attacker VCT terminus + defender all-moves-lose terminus) — the punisher the plain self-play
@@ -200,6 +200,24 @@ on-policy (curing starvation); fair openings guarantee white is defending a winn
 unfairness). Idea 3's oracle probe tells us whether the openings piece is REQUIRED or optional. This
 is the candidate recipe that could carry the sound world from a 9×9 proof-of-concept to a genuinely
 strong, defends-and-closes net at 13×13 and beyond.
+
+> **Corrected 2026-12-27 (#118): rails-v0 was the old recipe, and it has no forced-win tail.**
+> With the veto at full breadth no player ever *holds* a proven win at its own turn: the move that would
+> have allowed it is masked, and when every move allows one the game ends there (the defender terminus,
+> which rails-v0 kept). So all three rails levers were idle. Dropping `--vct-terminus` removed a test that
+> never fired, `--attacker-preserve` never masked a move, and `--tail-subsample` has nothing to drop.
+>
+> | 32 idx-2 games, cap25, 32 sims | mover holds a proven win | plies played | kept at 0% tail |
+> |---|---|---|---|
+> | 128×10 net, veto on | **0** of 569 | 537 | 537 (games and examples identical to 100%) |
+> | 64×4 net, veto on | **0** of 920 | 888 | 888 |
+> | 128×10 net, veto **off** | 118 of 590 | 590 | 386 |
+>
+> **So the tail A/B was not run: both arms are the same recipe.** What is measured below (white-share, plies,
+> `loss/value`) stands. The explanations do not: "the terminus cure worked", "forced-win tails poisoned
+> value", and "necessary but not sufficient" were never tested. Ideas 1 and 2 are still **untried**: a real
+> play-on must let the doomed side keep playing when every move loses. The worker now refuses
+> `--tail-subsample` with a full-breadth veto; `tests/test_tail_subsample_games.py` plays the games.
 
 **Status — rails-v0 (2026-07-03, #116, wandb `vraf0b6e`, 15×15 idx-2): partial — the terminus cure worked but a NEW failure mode emerged.** Ideas 1+2 went live: terminus DROPPED (play-on),
 `--oracle-veto` + `--attacker-preserve` keep both sides sound. Trajectory over ~1900 epochs (pl

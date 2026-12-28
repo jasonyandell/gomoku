@@ -6054,3 +6054,25 @@ The median leaves out moves under 10K positions, mostly forced or already decide
 **Not the same as July:** the Mac was busy, so 600 epochs took 2,722 s and each saw 247 games, not 163; the replay buffer started empty (full by e601). One run a side.
 
 **Repeat it:** `scripts/vct_terminus_equal_time_9x9.sh`, whose header is the protocol. Full tables: [vct-terminus-selfplay-result.md](wiki/topics/vct-terminus-selfplay-result.md).
+
+## 2026-12-27 — The tail-subsample A/B cannot be run: under the veto there is no forced-win tail (#118; corrects 2026-07-03 rails-v0)
+
+**Planned.** 15×15 idx-2, `rails-v0` against the same cell with `--tail-subsample 0.1`, protocol and bar committed first (`07bfd3d`, since removed).
+
+**What stopped it.** Four minutes in, the arms' first two batches held the same number of examples (15,808 and 24,880): the tail arm was dropping nothing. No net was compared and no strength is claimed.
+
+**Why.** `--oracle-veto` at full breadth masks every move that hands the opponent a proven win, and ends the game when all of them do. So no mover ever holds one, and the "decided" signal that `--tail-subsample` waits for never comes.
+
+| 32 idx-2 games, cap25, 32 sims, seed 1 | proven wins for the mover | played | kept |
+|---|---|---|---|
+| `G15-128x10-bigbuf`, veto, keep 1.0 | 0 of 569 | 537 | 537 |
+| the same, keep 0.0 | 0 of 569 | 537 | 537, same hash of planes, policies and values |
+| the same, **no veto**, keep 0.0 | 118 of 590 | 590 | 386 |
+| `G15-seed-v8recipe`, veto, keep 0.0 | 0 of 920 | 888 | 888 |
+
+**What this takes back from July.** `rails-v0`'s cell has had the veto since `7ff311f`. Dropping `--vct-terminus` and adding `--attacker-preserve` therefore changed nothing: `vraf0b6e` was the sound-world recipe on 15×15 idx-2. Its curves stand (white-share 0.015, plies 12.5, value loss 0.030). "The terminus cure worked" and "forced-win tails poisoned the value head" do not. Why the value loss fell is open again. July's smoke check reported 0 preserve leaks because it had 0 positions to check; the unit tests faked the solver.
+
+**Limits.** Two trained nets and a fresh one, 32 or 16 games each. The argument is structural, except that a capped veto (`--oracle-veto-max-cands`) or a win the veto's solve misses at its node cap could let one through; none did.
+
+**Now.** The worker refuses the pair, `tests/test_tail_subsample_games.py` plays real games with and without the veto, and the smoke check says when it tested nothing. Next is a real play-on: when every move loses, play one anyway.
+**For whoever runs it:** the trainer counts epochs before any game arrives, a different number in each arm, so match arms on `cumsteps`, not epochs.

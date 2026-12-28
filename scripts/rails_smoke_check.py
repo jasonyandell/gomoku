@@ -102,6 +102,9 @@ for i in np.flatnonzero(clean):
 print(f"(B) PRESERVE: {clean_wins} clean-win positions recorded; "
       f"LEAKS (pi mass off winmask): {leak}"
       + (f" (worst off-mass={worst_leak:.3f})" if leak else ""))
+if not win.any():
+    print("NOTE: no recorded mover had a forced win, so (B) and (C) test nothing. "
+          "Under the full-breadth veto this is always so (#118).")
 # (C) tail-subsample soundness (only exercised when the knob is on)
 tail_ok = True
 if tail_keep < 1.0:

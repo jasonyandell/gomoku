@@ -198,7 +198,7 @@ from the wiki and **converged**; filed per [curation.md](../curation.md) § Quer
 **Settled mapping (both agents, independently):** the proposal ≡ **rails-v0** —
 `--oracle-veto` ("never allow a VCT unless forced") + `--attacker-preserve` ("stay on a VCT") at
 cap25 (#114), which **already ran on this exact board** (#116, wandb `vraf0b6e`, 234k games,
-2026-07-03): starvation cured, then **value-poisoning re-collapse** (white-share ~0.015,
+2026-07-03): **white collapsed again** (white-share ~0.015,
 `loss/value` 0.052 < the 0.08 death-tell) because idx-2 plays black-tilted — a soundness filter
 can't invent a defense the position doesn't contain. See
 [sound-world-recipe.md](sound-world-recipe.md) § rails.
@@ -216,8 +216,8 @@ can't invent a defense the position doesn't contain. See
   inference** with a bounded white-VCT check (never expand a move that hands black a tactic;
   keep white's own live threat). #103 proved we have the sensor and lack the actuator; this is
   an actuator, and nobody has run it.
-- **If re-running the rail on idx-2:** ONE lever on the rails-v0 cell — pair with
-  `--tail-subsample` (#118, built, Jason-gated) — and pre-state the bet: plies RISE + white H2H
+- **If re-running the rail on idx-2:** ONE lever on the rails-v0 cell, a real play-on
+  (`--attacker-preserve` and `--tail-subsample` are idle under the full-breadth veto, #118) — and pre-state the bet: plies RISE + white H2H
   climbs off 0 past e2000 with vl staying ≥0.10, the signature no prior attempt produced.
   Do not stack a new net shape onto the same run (confound).
 
