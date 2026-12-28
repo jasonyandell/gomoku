@@ -6172,3 +6172,47 @@ once per color. Replayed every game and checked uniqueness by starting
 stones and move sequence, ignoring model identity and result.
 Local records under ~/data/gomoku-0240/ include games.jsonl, results.jsonl,
 Rapfi logs, ref.py, *-ref.jsonl and audit.py.
+
+## 2026-12-27 — Fifty fresh openings against Bruce and Rapfi (0256)
+
+Play-on's lead against Bruce repeated across both colors. Against Rapfi
+100 ms the fresh margin was five games, with only one White win. These
+are the same two 0200 EMA checkpoints at 16,000 steps, one training seed.
+
+Candidate W/L/D by color. Fresh uses seed 256. Pooled adds the corresponding
+20 games per arm from 0240 (seed 240), excluding Rapfi's 10 ms fallback.
+
+| Opponent | Games per arm | Arm | Black | White | Total |
+|---|---:|---|---:|---:|---:|
+| Bruce | 100 | veto | 4/46/0 | 1/49/0 | 5/95/0 |
+| Bruce | 100 | play-on | 14/36/0 | 8/42/0 | 22/78/0 |
+| Bruce | 120 | veto | 6/54/0 | 1/59/0 | 7/113/0 |
+| Bruce | 120 | play-on | 17/43/0 | 11/49/0 | 28/92/0 |
+| Rapfi 100 ms | 100 | veto | 5/45/0 | 0/50/0 | 5/95/0 |
+| Rapfi 100 ms | 100 | play-on | 9/41/0 | 1/49/0 | 10/90/0 |
+| Rapfi 100 ms | 120 | veto | 5/55/0 | 0/60/0 | 5/115/0 |
+| Rapfi 100 ms | 120 | play-on | 11/49/0 | 1/59/0 | 12/108/0 |
+
+Paired counts are play-on better / veto better / equal. Compare the same
+board and color, then sum both colors per opening. Every discordant board
+differed in exactly one color.
+
+| Opponent | Games per arm | Black | White | Both colors separately | Openings |
+|---|---:|---:|---:|---:|---:|
+| Bruce | 100 | 11/1/38 | 7/0/43 | 18/1/81 | 18/1/31 |
+| Bruce | 120 | 13/2/45 | 10/0/50 | 23/2/95 | 23/2/35 |
+| Rapfi 100 ms | 100 | 8/4/38 | 1/0/49 | 9/4/87 | 9/4/37 |
+| Rapfi 100 ms | 120 | 10/4/46 | 1/0/59 | 11/4/105 | 11/4/45 |
+
+CPU via cpu-slot, GOMOKU_BOARD_SIZE=15 and GOMOKU_DEVICE=cpu, c75449a.
+For each checkpoint run scripts/eval_vs_rapfi.py with
+`--size 15 --rule 0 --random-opening-moves 4 --seed 256 --jobs 5 --timeouts 100 --n-games 100 --sims 100 --rapfi $PWD/scripts/run-rapfi`.
+Bruce used the same e588 checkpoint as 0240 and 100 simulations per side.
+Five shards of ten boards each used 256 + 101 × shard (0–4).
+Replayed all 400 fresh and 120 prior games through termination. Every fresh
+match had 100 distinct opening-plus-move sequences, zero duplicates, 50
+boards each played both colors, identical boards across all four matches
+and zero overlap with any 0240 board. Local records in ~/data/gomoku-0256/
+include games.jsonl, *-ref.jsonl, engine logs, ref.py, audit.py, report.py
+and discordant board lists (Black stones, White stones, then Black and
+White win differences for play-on minus veto).
