@@ -6621,3 +6621,69 @@ White can win here with h4 in matched search. Black's f4 at ply 11
 already reports −M24. The archived h5 also held to a full board at this
 budget, while e3 lost again. These are sampled lines, not a forced result
 from ply 7. The zero score alone would have been insufficient to call a draw.
+
+### 2026-12-28 · 0431 · White takes f5 after g4 g6 on 3795
+
+Repeat from a checkout with Rapfi 6e0a1329 (default config, one thread,
+15×15 freestyle). Each root uses a fresh process. Each game leases a fresh
+engine and sends the full board each turn with a 1M node cap.
+
+```sh
+GOMOKU_BOARD_SIZE=15 ~/code/mk5-main/scripts/cpu-slot --threads 1 --timeout 1800 -- uv run python -m scripts.probe_seed3795_g6
+```
+
+After **e1 h2 b15 l8 e4 g4 g6**, White chose f5 every time.
+Signed Eval is for the player about to move.
+
+|Node cap|White Eval|Mate reported|
+|---|---:|---|
+|10k|+254|No|
+|50k|+406|No|
+|200k|+357|No|
+|1M|+346|No|
+
+A separate 1M two-line scan (pool engine's analyze, widened candidates,
+preliminary single-line search then YXNBEST 2) ranked e5 at 0.184673 and
+e6 at 0.155119 for White. It missed f5 in its top two. Fresh 1M searches
+after forcing each White move gave Black f5 +360 after e5, f5 +M21 after
+e6 and f5 +M25 after h4. After White f5 Black chose e5 −362.
+The two search modes disagreed, so we played the two favorites.
+
+Both games replayed legally to the first five. Below each full line are
+the corresponding move/Eval pairs starting at ply 9. A dash means no score.
+
+**f5 · White won at ply 92**
+
+```
+e1 h2 b15 l8 e4 g4 g6 f5 e5 f6 h3 e7 e3 e2 f3 g3 g5 g2 d2 f4 f7 j4 f2 e8 d4 c5
+b4 d3 i4 c4 b5 b6 g8 e6 c6 c8 d7 d8 a5 c3 b7 d5 f8 e9 e10 f10 c7 g9 f9 h7 h8
+j8 k7 k9 j10 l10 i7 l9 l7 m11 n12 k5 i3 m9 d11 c12 m7 j7 j5 k6 j3 h5 l3 k3 i6
+i5 k4 m2 n7 o7 l5 m6 i2 h1 l4 l6 l2 l1 n6 j9 n9 i9
+
+e5/-362 f6/+311 h3/-394 e7/+373 e3/-432 e2/+373 f3/-391 g3/+389 g5/-445
+g2/+362 d2/-349 f4/+429 f7/-386 j4/+448 f2/-390 e8/+506 d4/-546 c5/+561
+b4/-495 d3/+596 i4/-586 c4/+564 b5/-544 b6/+602 g8/-597 e6/+636 c6/-651
+c8/+650 d7/-630 d8/+630 a5/-616 c3/+647 b7/-697 d5/+657 f8/-684 e9/+674
+e10/-643 f10/+713 c7/-660 g9/+679 f9/-673 h7/+653 h8/-728 j8/+724 k7/-797
+k9/+863 j10/-984 l10/+1412 i7/-M38 l9/+M63 l7/-M36 m11/+M35 n12/-M34 k5/+M33
+i3/-M30 m9/+M31 d11/-M28 c12/+M27 m7/-M26 j7/+M25 j5/-M24 k6/+M23 j3/-M22
+h5/+M21 l3/-M20 k3/+M19 i6/-M18 i5/+M17 k4/-M16 m2/+M15 n7/-M14 o7/+M13
+l5/-M12 m6/+M11 i2/-M10 h1/+M9 l4/-M8 l6/+M7 l2/-M6 l1/+M5 n6/-M4 j9/+M3
+n9/-M2 i9/—
+```
+
+**e5 · Black won at ply 55**
+
+```
+e1 h2 b15 l8 e4 g4 g6 e5 f5 h7 d5 c6 d3 c2 f4 f3 d4 d6 f7 e6 b6 d2 e8 d9 f8 f6
+e9 d8 d10 c11 g10 e2 h5 i4 f2 f10 e11 e7 c9 b8 f11 c7 a9 b2 a2 e10 h11 h4 g5
+j4 k4 d7 g11 i11 d11
+
+f5/+360 h7/-57 d5/+592 c6/-85 d3/+630 c2/-585 f4/+599 f3/-680 d4/+667 d6/-430
+f7/+670 e6/-825 b6/+596 d2/-M44 e8/+M37 d9/-M36 f8/+M33 f6/-M34 e9/+M29
+d8/-M28 d10/+M27 c11/-M26 g10/+M25 e2/-M24 h5/+M23 i4/-M22 f2/+M21 f10/-M20
+e11/+M19 e7/-M18 c9/+M17 b8/-M16 f11/+M15 c7/-M14 a9/+M13 b2/-M12 a2/+M11
+e10/-M10 h11/+M9 h4/-M8 g5/+M7 j4/-M6 k4/+M5 d7/-M4 g11/+M3 i11/-M2 d11/—
+```
+
+White held against both tested Black replies to g4 with a winning continuation in each. These games leave other defenses open.
