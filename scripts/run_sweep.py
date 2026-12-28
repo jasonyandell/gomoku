@@ -2014,6 +2014,31 @@ CELLS: dict[str, Cell] = {
                 extra_train_args=["--sgd-steps-per-epoch", "64",
                                   "--line-planes", "--pack-buffer",
                                   "--buffer-recency-frac", "0.5"]),
+    # RAILS-V0-TAIL (issue #118): rails-v0 with one lever, 10% of the plies after
+    # the first proven forced win kept. Protocol: scripts/tail_subsample_ab_15x15.sh.
+    "rails-v0-tail": Cell("rails-v0-tail", sgd_per_game=1.0,
+                buffer_size=1_000_000, games_per_epoch=64,
+                size="small", stem_padding=1, n_simulations=100,
+                n_workers=1, games_per_batch=64, wave_mode=False,
+                c_puct=1.25, c_puct_base=19652.0,
+                dirichlet_alpha=0.13, dirichlet_eps=0.25,
+                temperature_moves=30, temperature_final=0.1,
+                sgd_per_position=0.0025, save_buffer_every=100,
+                ema_tau=0.99, grad_accum_steps=4,
+                opponent_mix_recent=0.4, opponent_mix_history=0.1,
+                opponent_mix_recent_window=100,
+                weights_poll_min_sec=2.0, weights_poll_max_sec=8.0,
+                epochs=1_000_000, random_opening_moves=0,
+                global_pool=True, swap2=False, fixed_openings=True,
+                extra_worker_args=["--value-discount", "0.98",
+                                   "--vct-terminus-budget", "25",
+                                   "--oracle-veto", "--oracle-overlap",
+                                   "--attacker-preserve",
+                                   "--tail-subsample", "0.1",
+                                   "--stream", "--concurrent-games", "256"],
+                extra_train_args=["--sgd-steps-per-epoch", "64",
+                                  "--line-planes", "--pack-buffer",
+                                  "--buffer-recency-frac", "0.5"]),
     # MOONSHOT-BRUCE-IDX2 (issue #102 pivot). The from-scratch 9x9 'moonshot'
     # learned the VCT-defense REPRESENTATION (vct_loss dropped) but never changed
     # self-play behavior — plies stayed pinned at the 9x9 self-play ceiling, so the
