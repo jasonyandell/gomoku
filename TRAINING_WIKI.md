@@ -6136,3 +6136,39 @@ Test independent seeds and an unrelated opponent before generalizing.
 
 Local evidence: ~/data/gomoku-0200/report.txt, adjacent match JSON,
 ema-*.pt, sweep_logs and offline W&B histories.
+
+## 2026-12-27 — Independent opponents for the 16k play-on test (0240)
+
+15×15 freestyle, candidate W/L/D. Veto and play-on are the 16,000-step
+EMA files from 0200. Both faced Rapfi with mix9svq weights and Bruce
+(`sweep_runs/g15_128x10_bigbuf_e588_best.pt`). All nets used 100 MCTS
+simulations per move on CPU, c_puct 1.5, no tree reuse or solver assistance.
+
+| Opponent | Candidate | Black | White | Total | Distinct games |
+|---|---|---:|---:|---:|---:|
+| Rapfi 10 ms | veto | 10/0/0 | 10/0/0 | 20/0/0 | 20 |
+| Rapfi 10 ms | play-on | 10/0/0 | 10/0/0 | 20/0/0 | 20 |
+| Rapfi 100 ms | veto | 0/10/0 | 0/10/0 | 0/20/0 | 20 |
+| Rapfi 100 ms | play-on | 2/8/0 | 0/10/0 | 2/18/0 | 20 |
+| Bruce | veto | 2/8/0 | 0/10/0 | 2/18/0 | 20 |
+| Bruce | play-on | 3/7/0 | 3/7/0 | 6/14/0 | 20 |
+
+Play-on gained 20 percentage points against Bruce, including three White
+wins. Both independent comparisons with active search favor play-on, but
+the sample is small and covers one training seed. Bruce still won 14/20.
+
+Rapfi logged 0 ms maximum search time at 10 ms and 70 ms at 100 ms.
+The 10 ms sweep measures its fallback moves. The two extra wins at 100 ms
+came on only two of ten openings.
+
+Reproduce from c046035 with GOMOKU_BOARD_SIZE=15 and GOMOKU_DEVICE=cpu:
+`uv run python scripts/eval_vs_rapfi.py --size 15 --rule 0 --random-opening-moves 4 --seed 240 --jobs 5 --timeouts 10 100 --n-games 20 --sims 100 --rapfi $PWD/scripts/run-rapfi`
+plus --checkpoint for each 0200 EMA and fresh --out and --games-out paths.
+Each tier used five shards of two openings (seed 240 + 101 × shard +
+100003 × tier, zero-based). Bruce used the first tier's boards via
+`play_match_pickers` with each opening fixed for two games. Across arms
+the ten four-stone boards matched per opponent and tier, each played
+once per color. Replayed every game and checked uniqueness by starting
+stones and move sequence, ignoring model identity and result.
+Local records under ~/data/gomoku-0240/ include games.jsonl, results.jsonl,
+Rapfi logs, ref.py, *-ref.jsonl and audit.py.
