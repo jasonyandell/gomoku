@@ -22,6 +22,7 @@ from gomoku.external_engine import (
     ExternalEngineError,
     ExternalEnginePlayer,
     _coord_to_xy,
+    build_external_player,
     _parse_coord,
     _xy_to_action,
 )
@@ -347,3 +348,31 @@ def test_read_analysis_still_raises_on_genuine_runaway(monkeypatch):
             p._read_analysis(pv_count=1)
     finally:
         p.close()
+
+
+@pytest.mark.parametrize("limit", [None, 20000])
+def test_play_node_budget(monkeypatch, limit):
+    kwargs = {"cmd": _stub_cmd(), "timeout_ms": "60000"}
+    if limit is not None:
+        kwargs["max_node"] = str(limit)
+    sent = []
+    send = ExternalEnginePlayer._send
+
+    def capture(player, line):
+        sent.append(line)
+        send(player, line)
+
+    monkeypatch.setattr(ExternalEnginePlayer, "_send", capture)
+    player = build_external_player(kwargs)
+    player.close()
+    assert "INFO timeout_turn 60000" in sent
+    assert [s for s in sent if s.startswith("INFO max_node")] == (
+        [] if limit is None else ["INFO max_node 20000"]
+    )
+    assert player.provenance()["max_node"] == limit
+
+
+@pytest.mark.parametrize("bad", ["0", "-1", "abc"])
+def test_invalid_node_budget(bad):
+    with pytest.raises(ValueError):
+        build_external_player({"cmd": "rapfi", "max_node": bad})

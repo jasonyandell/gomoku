@@ -343,7 +343,7 @@ def _worker_play(task: dict) -> dict:
 
     engine = ExternalEnginePlayer(
         ExternalEngineConfig(
-            cmd=task["rapfi_cmd"], timeout_ms=task["timeout_ms"],
+            cmd=task["rapfi_cmd"], max_node=task.get("max_node"), timeout_ms=task["timeout_ms"],
             label=f"rapfi{task['timeout_ms']}", rule=task["rule"],
             board_size=task["size"],
         )

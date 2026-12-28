@@ -42,7 +42,7 @@ def summarize(folder):
 
 
 def pair(task):
-    root, training, seed, order = task
+    root, training, seed, order, max_node = task
     results = []
     for arm in order:
         folder = root / training / arm
@@ -55,17 +55,17 @@ def pair(task):
             _WORKER[arm] = _WORKER["picker"]
         _WORKER["picker"] = _WORKER[arm]
         result = _worker_play(dict(rapfi_cmd=str(Path(__file__).with_name("run-rapfi").resolve()),
-                                   timeout_ms=100, rule=0, size=15, n_games=2,
+                                   timeout_ms=60000 if max_node else 100, max_node=max_node, rule=0, size=15, n_games=2,
                                    seed=seed, random_opening_moves=4))
         games = result.pop("games")
-        result.update(checkpoint=str(checkpoint), engine="rapfi100", model_sims=100,
+        result.update(checkpoint=str(checkpoint), engine=f"rapfi-n{max_node}" if max_node else "rapfi100", max_node=max_node, model_sims=100,
                       seed=seed, order=order, **summarize(logs))
         results.append((arm, result, games))
     return results
 
 
-def main(root, training, seed, count, jobs):
-    tasks = [(root, training, s, order) for s, order in schedule(seed, count)]
+def main(root, training, seed, count, jobs, max_node=None):
+    tasks = [(root, training, s, order, max_node) for s, order in schedule(seed, count)]
     with ProcessPoolExecutor(jobs) as pool:
         for results in pool.map(pair, tasks):
             for arm, result, games in results:
@@ -82,5 +82,6 @@ if __name__ == "__main__":
     parser.add_argument("seed", type=int, help="First opening seed, incremented per board")
     parser.add_argument("count", type=int, help="Number of boards")
     parser.add_argument("jobs", type=int)
+    parser.add_argument("--max-node", type=int, help="Nodes per move with a 60 s safety timeout")
     args = parser.parse_args()
-    main(args.root.resolve(), args.training, args.seed, args.count, args.jobs)
+    main(args.root.resolve(), args.training, args.seed, args.count, args.jobs, args.max_node)

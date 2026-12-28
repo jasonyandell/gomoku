@@ -19,7 +19,8 @@ def test_search_summary(tmp_path):
         summarize(tmp_path)
 
 
-def test_pair_runs_both_colors_before_switching(tmp_path, monkeypatch):
+@pytest.mark.parametrize("limit", [None, 20000])
+def test_pair_runs_both_colors_before_switching(tmp_path, monkeypatch, limit):
     from scripts import interleave_rapfi as runner
 
     calls = []
@@ -27,13 +28,15 @@ def test_pair_runs_both_colors_before_switching(tmp_path, monkeypatch):
     monkeypatch.setattr(runner, "summarize", lambda logs: {})
 
     def fake_play(task):
+        assert task["max_node"] == limit
+        assert task["timeout_ms"] == (60000 if limit else 100)
         calls.append((runner._WORKER["picker"], task["seed"], task["n_games"],
                       task["random_opening_moves"], task["rule"], task["size"]))
         return {"games": ["black", "white"]}
 
     monkeypatch.setattr(runner, "_worker_play", fake_play)
     for seed, order in schedule(357, 2):
-        results = runner.pair((tmp_path, "0200", seed, order))
+        results = runner.pair((tmp_path, "0200", seed, order, limit))
         assert [arm for arm, _, _ in results] == list(order)
     assert calls == [(arm, seed, 2, 4, 0, 15) for seed, arm in
                      [(357, "veto"), (357, "play"), (358, "play"), (358, "veto")]]

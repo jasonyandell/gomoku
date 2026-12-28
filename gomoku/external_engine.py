@@ -281,6 +281,11 @@ class ExternalEngineConfig:
     # history planes, so they stay on the robust re-entrant BOARD path
     # (incremental=False); only re-set this for our own brain wrapper.
     incremental: bool = False
+    max_node: int | None = None
+
+    def __post_init__(self):
+        if self.max_node is not None and self.max_node <= 0:
+            raise ValueError("max_node must be positive")
 
 
 class ExternalEnginePlayer:
@@ -523,6 +528,8 @@ class ExternalEnginePlayer:
         self._send(f"INFO timeout_turn {cfg.timeout_ms}")
         # timeout_match 0 => no whole-game cap; rely on per-turn budget.
         self._send("INFO timeout_match 0")
+        if cfg.max_node is not None:
+            self._send(f"INFO max_node {cfg.max_node}")
 
     # -- swap2 opening negotiation --------------------------------------
 
@@ -823,6 +830,7 @@ class ExternalEnginePlayer:
             "engine": self.config.label,
             "cmd": self.config.cmd,
             "timeout_ms": self.config.timeout_ms,
+            "max_node": self.config.max_node,
             "board_size": self.config.board_size,
             "rule": self.config.rule,
             "incremental": self.config.incremental,
@@ -833,7 +841,7 @@ class ExternalEnginePlayer:
 def build_external_player(kwargs: dict[str, str]) -> ExternalEnginePlayer:
     """Construct an ExternalEnginePlayer from a parsed player-spec kwargs dict.
 
-    Recognised keys: cmd (required), timeout_ms (default 1000), label,
+    Recognised keys: max_node (optional search cap), cmd (required), timeout_ms (default 1000), label,
     rule (default 0 = freestyle), size (default BOARD_SIZE).
     """
     cmd = kwargs.get("cmd")
@@ -848,6 +856,6 @@ def build_external_player(kwargs: dict[str, str]) -> ExternalEnginePlayer:
     incremental = kwargs.get("incremental", "0").lower() not in ("0", "false", "no", "")
     cfg = ExternalEngineConfig(
         cmd=cmd, timeout_ms=timeout_ms, label=label, rule=rule, board_size=size,
-        incremental=incremental,
+        incremental=incremental, max_node=int(kwargs["max_node"]) if "max_node" in kwargs else None,
     )
     return ExternalEnginePlayer(cfg)
