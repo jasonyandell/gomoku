@@ -11,20 +11,18 @@ SLOT="$HOME/code/mk5-main/scripts/cpu-slot"
 OUT=${2:?supply an absolute run directory}
 [[ "$OUT" = /* ]] || exit 2
 ARMS=(rails-v0 rails-v0-play)
-seed_args=()
-if [[ "${3:-}" == tail ]]; then ARMS+=(rails-v0-tail); fi
-case "${3:-}" in
-  tail) seed_args=("${@:4}") ;;
-  --seed) seed_args=("${@:3}") ;;
-  "") ;;
-  *) exit 2 ;;
-esac
+mode=$1
+shift 2
+if [[ "${1:-}" == tail ]]; then
+  ARMS+=(rails-v0-tail)
+  shift
+fi
+if (( $# )); then
+  [[ "$mode" == train && $# == 2 && $1 == --seed && $2 =~ ^[0-9]+$ ]] || exit 2
+fi
 
-case "$1" in
+case "$mode" in
 train)
-  if (( ${#seed_args[@]} )); then
-    [[ ${#seed_args[@]} == 2 && ${seed_args[0]} == --seed && ${seed_args[1]} =~ ^[0-9]+$ ]] || exit 2
-  fi
   mkdir -p "$OUT"
   mkdir "$OUT/sweep_runs"
   printf '%s\n' "${ARMS[@]}" > "$OUT/arms"
@@ -33,7 +31,7 @@ train)
     mkdir "$OUT/wandb-$arm"
     WANDB_MODE=offline WANDB_DIR="$OUT/wandb-$arm" \
       "$SLOT" --threads 2 --timeout 4700 -- .venv/bin/python scripts/run_sweep.py \
-      --cell "$arm" --foreground --keep-last-n 900 --max-wall-secs 4200 --run-base "$OUT" ${seed_args[@]+"${seed_args[@]}"} > "$OUT/$arm.log" 2>&1 &
+      --cell "$arm" --foreground --keep-last-n 900 --max-wall-secs 4200 --run-base "$OUT" "$@" > "$OUT/$arm.log" 2>&1 &
     pids+=($!)
   done
   failed=0
