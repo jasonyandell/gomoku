@@ -6313,3 +6313,39 @@ Each checkpoint had 100 distinct opening-plus-move sequences and exactly
 one game per color on each of the same 50 four-stone boards. None overlapped
 0240 or 0256/0305. All 20 logs showed loaded weights and positive search
 times, with some individual moves reporting zero.
+
+## 2026-12-28 — White gains on 100 fresh Rapfi boards (0342)
+
+Play-on won five and three games as White against zero for veto. Black
+supplied 42 of the 50 extra wins. Timing complicates attribution. Of Rapfi's
+reported search times, 81 and 62 exceeded the requested 100 ms against
+play-on (maximum 321 ms), zero against veto. The arms ran sequentially.
+
+16,000-step EMA, 15×15 freestyle, four opening stones, 100 simulations,
+CPU, five workers. W/L/D and paired play-on better/veto better/equal
+by game score (win 1, draw ½, loss 0), summed across colors for boards.
+
+| Opening seeds | Training seed | Arm | Black | White | Both |
+|---|---|---|---|---|---|
+| 342 | 1 | veto | 8/91/1 | 0/100/0 | 8/191/1 |
+| 342 | 1 | play-on | 30/70/0 | 5/95/0 | 35/165/0 |
+| 342 | 2 | veto | 18/82/0 | 0/100/0 | 18/182/0 |
+| 342 | 2 | play-on | 38/62/0 | 3/97/0 | 41/159/0 |
+| 256+330+342 | 1 | veto | 17/182/1 | 1/199/0 | 18/381/1 |
+| 256+330+342 | 1 | play-on | 51/149/0 | 7/193/0 | 58/342/0 |
+| 256+330+342 | 2 | veto | 30/170/0 | 3/197/0 | 33/367/0 |
+| 256+330+342 | 2 | play-on | 66/134/0 | 8/192/0 | 74/326/0 |
+
+| Opening seeds | Training seed | Black | White | Boards |
+|---|---|---|---|---|
+| 342 | 1 | 27/6/67 | 5/0/95 | 32/6/62 |
+| 342 | 2 | 23/3/74 | 3/0/97 | 26/3/71 |
+| 256+330+342 | 1 | 44/11/145 | 6/0/194 | 50/11/139 |
+| 256+330+342 | 2 | 41/5/154 | 6/1/193 | 47/6/147 |
+
+~/data/gomoku-0342/ holds run.sh, audit.py, report.txt, raw games,
+results and logs. Replay verified all 800 terminal outcomes, 200 distinct
+lines per checkpoint, each color once per shared board, no overlap with
+0240, 0256/0305 or 0330. All 20 logs showed loaded weights and positive
+search times. Pool uses 0256 for training seed one and 0305 for two on
+the same first 50 boards, then 0330 and 0342 for both.
