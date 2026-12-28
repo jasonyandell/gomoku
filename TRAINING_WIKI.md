@@ -6284,3 +6284,32 @@ terminal outcomes, 100 distinct games per arm per budget, zero duplicate
 board/color keys and exact agreement with 0256. All 20 Rapfi processes
 loaded weights and reported positive search times. Some individual moves
 reported 0 ms.
+
+## 2026-12-28 — Fresh Rapfi openings at 16,000 steps (0330)
+
+Play-on led on both training seeds. On opening seed 330 its margin was
+eight and five wins per 100 games respectively, versus five and thirteen
+on seed 256. Black accounted for 11 of the 13 extra wins on the fresh set.
+
+| Training seed | EMA | Black W/L/D | White W/L/D | Total W/L/D |
+|---|---|---|---|---|
+| 1 | veto | 4/46/0 | 1/49/0 | 5/95/0 |
+| 1 | play-on | 12/38/0 | 1/49/0 | 13/87/0 |
+| 2 | veto | 8/42/0 | 1/49/0 | 9/91/0 |
+| 2 | play-on | 11/39/0 | 3/47/0 | 14/86/0 |
+
+Play-on ahead / veto ahead / tied, summing both colors for each board.
+
+| Training seed | Black | White | All games | Boards |
+|---|---|---|---|---|
+| 1 | 9/1/40 | 0/0/50 | 9/1/90 | 9/1/40 |
+| 2 | 5/2/43 | 2/0/48 | 7/2/91 | 7/2/41 |
+
+Used ~/data/gomoku-{0200,0286}/ema-rails-v0[-play]-16000.pt against
+100 ms Rapfi, 15×15 freestyle, CPU, 100 simulations, five workers.
+~/data/gomoku-0330/ holds run.sh, games and results by arm, logs, audit.py
+and report.txt. Replay confirmed all 400 outcomes through termination.
+Each checkpoint had 100 distinct opening-plus-move sequences and exactly
+one game per color on each of the same 50 four-stone boards. None overlapped
+0240 or 0256/0305. All 20 logs showed loaded weights and positive search
+times, with some individual moves reporting zero.
