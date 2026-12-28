@@ -6383,3 +6383,29 @@ Local evidence in ~/data/gomoku-0357/ (reproduce.sh, audit.py, report.txt,
 per-arm games.jsonl, results.jsonl and logs). Replay confirmed 100 unique
 lines per checkpoint, terminal scores, both seats on every shared board,
 alternating order and zero overlap with 0240, 0256/0305, 0330 or 0342.
+
+### 2026-12-28 · Fixed-node Rapfi (0363)
+
+Play-on led again under a shared search cap. Both seeds gained as Black.
+All four checkpoints lost all 50 White games apiece.
+
+|16k EMA|Black W/L/D|White W/L/D|Rapfi searches reporting 20K|Max ms|
+|---|---|---|---:|---:|
+|0200 veto|4/46/0|0/50/0|742/998|996|
+|0200 play-on|15/35/0|0/50/0|703/990|887|
+|0286 veto|10/40/0|0/50/0|819/1121|1733|
+|0286 play-on|20/30/0|0/50/0|748/1049|1588|
+
+Paired boards favoring play-on / veto / tied were 12/1/37 and 13/3/34.
+The 0357 median node gap disappeared. Rapfi reported 20K at median, p95
+and maximum in each arm. It can finish early, including on forced mates.
+All 200 weighted logs showed a 59 s maximum budget under the 60 s guard.
+Zero time cutoffs across 4,158 logged searches.
+
+At c4cae51 run scripts/interleave_rapfi.py ROOT TRAINING 3630 50 5
+with --max-node 20000 for each training seed. CPU, 100 simulations,
+15×15 freestyle, four random stones, fresh engine per color pair,
+alternating arm order. Local ~/data/gomoku-0363/ contains run.sh,
+verify.sh, audit.py, report.txt, games and logs. Replay verified 400
+terminal outcomes, engine replies, both colors on the same 50 boards,
+100 distinct lines per arm and no overlap with 0240/0256/0305/0330/0342/0357.
