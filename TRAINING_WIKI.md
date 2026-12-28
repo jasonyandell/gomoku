@@ -6687,3 +6687,75 @@ e10/-M10 h11/+M9 h4/-M8 g5/+M7 j4/-M6 k4/+M5 d7/-M4 g11/+M3 i11/-M2 d11/—
 ```
 
 White held against both tested Black replies to g4 with a winning continuation in each. These games leave other defenses open.
+
+### 2026-12-28 · 0438 · Black's ninth move after g4 g6 f5 on 3795
+
+15×15 freestyle, Rapfi 6e0a1329, default weights, one thread. Run with the
+local engine installed in engines/rapfi:
+
+```sh
+GOMOKU_BOARD_SIZE=15 ~/code/mk5-main/scripts/cpu-slot --threads 1 --timeout 1800 -- uv run python -m scripts.probe_seed3795_f5
+```
+
+Fresh Black searches after **e1 h2 b15 l8 e4 g4 g6 f5**:
+
+```
+1000000 e1 h2 b15 l8 e4 g4 g6 f5 e5 -362
+2000000 e1 h2 b15 l8 e4 g4 g6 f5 e6 -410
+5000000 e1 h2 b15 l8 e4 g4 g6 f5 e5 -435
+```
+
+Separate 1M preliminary search then YXNBEST 5 (1M shared cap, widened
+candidates). Raw Black WINRATE in PV order below. The scan omitted e5,
+which led at 5M. Recheck the union with fresh 1M searches after forcing
+each Black reply. Last two columns give White's move and signed Eval.
+
+|Black|Scan|White|White Eval|
+|---|---:|---|---:|
+|e5|—|f6|311|
+|e6|0.845535|e5|452|
+|f6|0.848129|e6|551|
+|f7|0.759511|h3|+M15|
+|e7|0.772942|e5|+M19|
+|d6|0.542398|h5|629|
+
+Among alternatives to e5, e6 gave White the lowest Eval. Include f6
+because it was within 100 points (99). Each game starts a new engine,
+reused within the game at 1M per turn. Full lines followed by mover
+Eval from ply 10 (unscored moves marked —). Replay checks every move
+and stops at the first five or full board.
+
+**e6 · White won at ply 80**
+
+```
+e1 h2 b15 l8 e4 g4 g6 f5 e6 e5 d5 f7 f4 d6 c4 c6 e2 d4 c3 b3 g5 h6 c2 f2 c1 c5
+e3 d2 f1 d1 e7 h4 i5 h8 h5 j5 d3 b5 i4 e8 f9 d8 j3 k2 e9 c8 b8 g7 f6 b4 b6 i7
+g1 d7 a4 c9 c7 h7 j7 h1 i2 i3 f3 g3 g9 i9 h10 k9 d9 h9 i11 f8 g8 l9 j9 l10 j8
+l7 l11 l6
+
+e5/452 d5/-451 f7/444 f4/-391 d6/455 c4/-477 c6/467 e2/-457 d4/510 c3/-469
+b3/517 g5/-520 h6/590 c2/-408 f2/569 c1/-503 c5/627 e3/-496 d2/673 f1/-443
+d1/664 e7/-594 h4/723 i5/-591 h8/538 h5/-670 j5/491 d3/-655 b5/707 i4/-725
+e8/577 f9/-653 d8/595 j3/-717 k2/797 e9/-836 c8/631 b8/-745 g7/923 f6/-918
+b4/875 b6/-838 i7/930 g1/-761 d7/+M33 a4/-M32 c9/+M31 c7/-M28 h7/+M29 j7/-M28
+h1/+M27 i2/-M26 i3/+M19 f3/-M18 g3/+M17 g9/-M16 i9/+M15 h10/-M14 k9/+M13
+d9/-M12 h9/+M11 i11/-M10 f8/+M9 g8/-M8 l9/+M7 j9/-M6 l10/+M5 j8/-M4 l7/+M3
+l11/-M2 l6/—
+```
+
+**f6 · White won at ply 50**
+
+```
+e1 h2 b15 l8 e4 g4 g6 f5 f6 e6 h3 i5 e5 g7 h6 j6 h4 i3 e7 g5 i4 h5 j5 k7 m9 g2
+e2 e3 k5 k8 i6 j8 i8 l6 i9 j2 l7 k6 i10 i7 i11 i12 i2 n6 m6 k9 k10 m7 o5 j10
+
+e6/551 h3/-463 i5/591 e5/-610 g7/634 h6/-593 j6/650 h4/-545 i3/589 e7/-725
+g5/712 i4/-1259 h5/+M47 j5/-M36 k7/+M27 m9/-M34 g2/+M25 e2/-M32 e3/+M23
+k5/-M30 k8/+M21 i6/-M20 j8/+M19 i8/-M18 l6/+M17 i9/-M16 j2/+M15 l7/-M14
+k6/+M13 i10/-M12 i7/+M11 i11/-M10 i12/+M9 i2/-M8 n6/+M7 m6/-M6 k9/+M5 k10/-M4
+m7/+M3 o5/-M2 j10/—
+```
+
+White won all three tested games from f5 including 0431's e5 control
+(92 plies). The 5M root still favored e5. These sampled defenses leave
+the game-theoretic outcome open.
