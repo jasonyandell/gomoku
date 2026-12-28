@@ -10,7 +10,21 @@ def test_probe_replay():
 import pytest
 from scripts.probe_seed3795_g4 import ROOT, replay
 from scripts.probe_seed3795_g6 import ROOT as G6
+from scripts.probe_seed3795_f5 import ROOT as F5
 from gomoku.game import str_to_action
+
+assert F5 == "e1 h2 b15 l8 e4 g4 g6 f5"
+assert replay(F5).move_count == 8
+for defense in ("e5", "e6", "f6"):
+    assert replay(F5 + " " + defense).move_count == 9
+    with pytest.raises(ValueError, match="illegal"):
+        replay(F5 + " " + defense + " f5")
+    with pytest.raises(ValueError, match="unfinished"):
+        replay(F5 + " " + defense, complete=True)
+win = F5 + " e6 b5 d6 c5 c6 d5 b6 e5"
+assert replay(win, complete=True).is_terminal() == (True, -1)
+with pytest.raises(ValueError, match="illegal"):
+    replay(win + " j4")
 
 assert G6 == "e1 h2 b15 l8 e4 g4 g6"
 assert replay(G6).move_count == 7
