@@ -26,6 +26,9 @@ def trace(opening, game):
         own, other = stones[(ply-1) % 2], stones[ply % 2]
         own.add(move)
         threats = set()
+        if state.is_terminal()[0]:
+            rows.append((move, []))
+            continue
         for line in lines:
             if move in line and line.isdisjoint(other):
                 missing = line - own
