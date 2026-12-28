@@ -6436,3 +6436,31 @@ no overlap between batches or with 0240/0256/0305/0330/0342/0357/0363.
 Across 400 weighted logs, 8,114 searches took at most 149 ms against
 a 59 s guard, with zero time cutoffs. Games, logs, run.sh, verify.sh,
 audit.py and report.txt live in ~/data/gomoku-white-fixed/.
+
+### 2026-12-28 · 0383 · White on the same 100 openings at both budgets
+
+Play-on led as White at 10k in both training runs, including on the
+first 50 boards where the 5k comparison had been flat or negative.
+On those boards each run scored 3–1 at 10k. On the second 50, swapping
+to 5k gave 3–0 (0200) and 3–2 (0286). Opening selection alone therefore
+doesn't explain the earlier lead. White wins remain sparse and correlated
+across runs (four shared play-on wins at 10k).
+
+Wins per 100, veto / play-on. Paired columns count play-on better /
+worse / equal on the same opening. All other games were losses.
+
+|Nodes|16k EMA|Black|Black paired|White|White paired|
+|---:|---|---:|---:|---:|---:|
+|5000|0200|6 / 28|26 / 4 / 70|1 / 4|3 / 0 / 97|
+|5000|0286|17 / 39|26 / 4 / 70|3 / 3|2 / 2 / 96|
+|10000|0200|12 / 20|15 / 7 / 78|1 / 6|6 / 1 / 93|
+|10000|0286|15 / 32|21 / 4 / 75|1 / 6|6 / 1 / 93|
+
+At 9333813, scripts/interleave_rapfi.py repeated 0377 with caps swapped:
+3770–3819 at 10k, 3820–3869 at 5k. CPU, 100 simulations, 15×15 freestyle
+rule 0, four random stones, alternating arms, fresh weighted Rapfi per
+color pair. ~/data/gomoku-white-swap/ holds run.sh, games, logs, verify.sh,
+audit.py and report.txt. Replay checked every reply and outcome in all
+1,600 games including ~/data/gomoku-white-fixed/, matching all four stones
+by color and seed. Zero time cutoffs. The 800 new games logged 8,012
+timed searches, maximum 845 ms against a 59 s guard.
