@@ -6522,3 +6522,32 @@ Rapfi played g5 at 5k and g4 at 10k.
 14  . . . . . . . . . . . . . . .
 15  . . . . . . . . . . . . . . .
 ```
+
+### 2026-12-28 · 0400 · White on opening 3795
+
+Offline from the repo root with the 0383 archives in ~/data:
+`GOMOKU_BOARD_SIZE=15 python -m scripts.trace_seed3795`.
+Each row gives ply, side, move, Rapfi's summary Eval if available, then
+immediate winning squares created by that move. All eight legal replays ended
+on the recorded winner's first five. Each seed log contains both colors;
+the trailing coordinate sequence matched every Black move. Only Rapfi logs
+were present, with no White search values or visit counts.
+
+After e1 h2 b15 l8, all 10k searches played e4 (Eval -264). White split
+immediately at ply 6. Both veto games continued g4 e5, then separated at
+ply 8 (e3 versus h5). First signed mate reports below are Rapfi estimates
+at Black plies. A positive sign favors Black.
+
+|10k White|First mate report|Decisive continuation|
+|---|---|---|
+|0200 veto|15 f6 +M11|f7 and g8 set up g7, then 23 g9 left g5 and g10. White blocked g10 and Black took g5.|
+|0286 veto|11 d5 +M29|c6 forced b7, then c5 and c4 drew c3. After e8 e6, b5 threatened a5. White's d7 threatened h3 and c8 one turn too late.|
+|0200 play-on l5|15 j6 -M14|k4 forced k3. Later h4 h6 h7 drew j4 h3 h8 respectively. After g6 f7, 46 j9 forked f5 and k10. Black covered k10 and White won at f5.|
+|0286 play-on k7|11 k9 -M14|k6 forced k4. White answered e5 at e2 and e7 at e6. After i7, 24 i5 left h4 and m9. Black covered m9 and White won at h4.|
+
+At 5k all four played e12 (-478). In the same table order, first mate
+reports were 13 e10 +M9, 15 o8 -M18, 43 i11 +M9 and 17 j11 +M27.
+Black won with d9 (c8/h13), f9 (c9/h9, 0200 play-on) and f9 (g8/b13,
+0286 play-on). Only 0286 veto won as White, with l9 offering h5 or m10.
+The forks establish wins on the reached boards. Whether g4 loses against
+best play remains open.
